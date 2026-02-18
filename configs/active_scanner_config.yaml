@@ -1,0 +1,55 @@
+# Active Scanner Configuration
+active_scanner:
+  enabled: true
+  max_concurrent_requests: 5
+  request_delay: 0.5  # seconds between requests
+  timeout: 30  # seconds
+  
+  # Safety settings
+  safety:
+    max_payloads_per_target: 20
+    max_requests_per_minute: 60
+    validate_payloads: true
+    allow_dangerous_payloads: false
+    scope_only: true  # Only scan URLs within scope
+  
+  # Payload settings
+  payloads:
+    sql_injection:
+      enabled: true
+      types: ["boolean", "time", "error", "union"]
+      test_cases: 10
+    xss:
+      enabled: true
+      types: ["reflected", "stored", "dom"]
+      test_cases: 15
+    sqli:
+      enabled: true
+      test_cases: 8
+    open_redirect:
+      enabled: true
+      test_cases: 5
+    command_injection:
+      enabled: true
+      test_cases: 6
+    path_traversal:
+      enabled: true
+      test_cases: 6
+    log4j:
+      enabled: true
+      test_cases: 12
+    file_upload:
+      enabled: false  # Disabled by default for safety
+      test_cases: 3
+  
+  # Result analysis settings
+  analysis:
+    confidence_threshold: 0.8
+    severity_threshold: "MEDIUM"  # LOW, MEDIUM, HIGH, CRITICAL
+    deduplicate_results: true
+  
+  # Rate limiting and safety
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+    burst_size: 10

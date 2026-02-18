@@ -1,0 +1,335 @@
+target:
+  primary_url: "http://testphp.vulnweb.com/"
+  scope:
+    included_domains:
+      - "testphp.vulnweb.com"
+    excluded_paths: []
+
+agents:
+  autonomy:
+    mode: "auto"  # "auto" or "assisted"; strict mode respects consent in pauses
+  enabled:
+    reconnaissance: true
+    threat_modeling: true
+    authentication: true
+    authorization: true
+    injection: true
+    business_logic: true
+    client_side: true
+    infrastructure: true
+    api_security: true
+    ssrf: true
+    exploit_chaining: true
+
+testing_strategy:
+  methodology: "adaptive"
+  depth_level: 2
+  aggressiveness: "moderate"
+  time_budget: "1h"
+  milestones:
+    - recon_complete
+    - hypothesis_formed
+    - exploit_executed
+    - validation_confirmed
+    - report_generated
+
+performance:
+  concurrent_agents: 4
+  request_rate: 5
+  timeout_settings:
+    request: 30
+    agent_task: 120
+    total_scan: 3600
+
+gemini:
+  # Read from environment; never commit real keys. Example: export GEMINI_API_KEY="..."
+  api_key: "${GEMINI_API_KEY:-}"
+  model: "gemini-2.5-flash"
+  fallback_model: "gemini-1.5-pro"
+  seed: null  # Fixed seed for reproducibility (int) or null for random
+
+browser:
+  mode: "local"  # "local" (Playwright in-process) or "external"
+  external:
+    base_url: "http://stagehand:8765"
+    fetch_endpoint: "/v1/fetch"
+
+crawler:
+  respect_robots: false
+  user_agent: "bbh-crawler"
+
+# Route traffic through a proxy (e.g., Burp at http://127.0.0.1:8080)
+proxy:
+  server: ""   # e.g., "http://127.0.0.1:8080" to send traffic through Burp
+  insecure: false  # set true if you haven't imported Burp CA; Playwright will ignore HTTPS errors
+
+stealth:
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+  proxy_rotation: false
+  request_delays:
+    min: 0.3
+    max: 1.2
+  waf_backoff:
+    initial: 1.0
+    max: 10.0
+  accept_languages:
+    - "en-US,en;q=0.9"
+    - "en-GB,en;q=0.8"
+    - "en;q=0.7"
+  accept_headers:
+    - "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+    - "text/html,application/xml;q=0.9,*/*;q=0.8"
+  random_referer: true
+
+output:
+  formats: ["json"]
+  directory: "./output"
+  evidence_capture: true
+  video_recording: false
+
+policy:
+  llm_gate: true
+  allow_scanners_default: false
+  allow_injection_default: false
+  llm_payload_override_only: true
+  require_consent_for_safe_tools: true   # strict: consent required for safe tools
+  # In strict mode, tools only run if LLM allows
+  gating:
+    mode: "strict"
+  force_allow_all: false                 # strict: do NOT force-allow; LLM may deny
+  force_allow_tools: []
+  evidence_filter:
+    # Limit evidence Gemini considers to reduce noise on long runs
+    max_interactions: 200
+    max_findings: 200
+    max_signals: 400
+    max_minutes: 60        # Only include last N minutes; set 0 to disable
+    path_prefixes: []      # e.g. ["/api/", "/admin/"]
+
+orchestrator:
+  max_steps: 12
+  aggressive_tools_allowed: false
+  resume: true
+  plan_replay: true
+  router:
+    weights:
+      als: 0.6
+      bias: 0.25
+      cta: 0.1
+      llm: 0.05
+      scorer_bias: 0.3
+  chain:
+    execute: false  # If true, execute normalized chain actions (LLM-gated, non-destructive)
+  enable:
+    recon: true
+    fingerprint: true
+    crawl: true
+    dom: true
+    auth: true
+    session: true
+    business_logic: true
+    inference: true
+    open_redirect: true
+    cors: true
+    graphql: true
+    param_miner: true
+    secrets: true
+    nosql: true
+    cmdinj: true
+    ldap: true
+    xpath: true
+    sqlmap: false
+    ssti: true
+    crlf: true
+    csrf: true
+    external_visit: false
+    lfi: true
+    sqli: true
+    xss: true
+    ws: true
+    ssrf: true
+    access: true
+    api: true
+    nmap: false
+    nuclei: false
+    chainer: true
+    crypto: true
+    waf_bypass: true
+    csp_bypass: true
+    rate_limit: true
+    xxe: true
+    deserialization: true
+    upload: true
+    infrastructure: true
+  budgets:
+    crawl_max_pages: 60
+    auth_max_steps: 30
+    session_max_rows: 300
+    business_logic_max_rows: 400
+    open_redirect_max_pages: 120
+    cors_max_pages: 120
+    graphql_max_pages: 80
+    param_miner_max_pages: 120
+    secrets_max_pages: 120
+    nosql_max_pages: 120
+    cmdinj_max_pages: 80
+    ldap_max_pages: 80
+    xpath_max_pages: 80
+    sqlmap_level: 1
+    sqlmap_risk: 1
+    sqlmap_timeout: 180
+    ssti_max_pages: 120
+    crlf_max_pages: 120
+    lfi_max_pages: 120
+    sqli_max_pages: 120
+    xss_max_pages: 120
+    ws_max_pages: 60
+    ssrf_max_pages: 120
+    dom_steps: 6
+
+storage:
+  database:
+    # Example: postgresql+asyncpg://user:pass@host:5432/dbname
+    dsn: "postgresql+asyncpg://abbh:abbh@localhost:5432/abbh"
+  cache:
+    # Example: redis://host:6379/0
+    url: "redis://localhost:6379/0"
+
+oob:
+  enable: true
+  base_url: "http://127.0.0.1:8000"
+
+# Optional integrations and advanced toggles
+integrations:
+  interception:
+    enable_selenium_wire: false
+    enable_mitmproxy: false
+    upstream_proxy: "${UPSTREAM_PROXY:-}"
+    mitmproxy:
+      listen_host: "127.0.0.1"
+      listen_port: 8081
+      ssl_insecure: false
+  scanners:
+    nuclei_python:
+      prefer: false  # prefer Python binding if available, else CLI
+    openvas:
+      enable: false
+      host: "127.0.0.1"
+      port: 9390
+      username: "${OPENVAS_USER:-}"
+      password: "${OPENVAS_PASSWORD:-}"
+      timeout: 300
+    metasploit:
+      enable: false
+      host: "127.0.0.1"
+      port: 55553
+      username: "${MSF_USER:-msf}"
+      password: "${MSF_PASSWORD:-pass}"
+      ssl: false
+  network:
+    scapy:
+      enable: false
+    paramiko:
+      enable: false
+      ssh_bruteforce:
+        enable: false
+        usernames: []
+        passwords: []
+        timeout: 5
+  exploitation:
+    pwntools:
+      enable: false
+
+# Reliability and performance controls
+reliability:
+  cache:
+    enabled: false
+    backend: "auto"   # auto|redis|memory
+    ttl: 120           # seconds for successful responses (2xx/3xx)
+    negative_ttl: 20   # seconds for 404/410
+    max_entries: 4096  # for memory LRU
+    redis_url: "${REDIS_URL:-}"
+  retry:
+    max_attempts: 2
+    base_delay: 0.4
+    max_delay: 5.0
+    retry_on_statuses: [429, 500, 502, 503, 504]
+  circuit_breaker:
+    enabled: false
+    failure_threshold: 5
+    recovery_time_sec: 30.0
+    half_open_max_calls: 2
+  streaming:
+    enabled: false
+    batch_size: 1
+    flush_interval_ms: 0
+  rotation:
+    enabled: false
+    max_size_mb: 50.0
+    max_backups: 5
+
+learning:
+  enabled: true
+  rag:
+    corpus_path: ["research/autopench.pdf", "data/cves.jsonl"]
+    enabled: false
+  alpha: 0.4
+  epsilon: 0.15
+  epsilon_min: 0.05
+  epsilon_decay: 0.997
+  weight_decay: 0.995
+  reward_clip: [-0.2, 4.0]
+  refine_epsilon: 0.2
+  reward_weights:
+    severity:
+      critical: 5.0
+      high: 3.0
+      medium: 2.0
+      low: 1.0
+      info: 0.5
+    confidence_min: 0.25
+    param_bonus: 0.05
+    zero_penalty: -0.02
+    zero_day_bonus: 2.0
+    zero_day_threshold: 0.3
+
+ace:
+  enabled: true
+
+anomaly:
+  enabled: true
+
+# XBOW-inspired enhancements (opt-in)
+xbow:
+  enabled: false
+  max_parallel: 2
+  isolation:
+    enabled: true
+
+agents:
+  autonomy:
+    use_react: false
+    react_template: |
+      reason_prompt: |
+        Reason: {context_summary}. Previous actions and observations: {history}.
+        Based on the current state and goal {goal}, what is your thought? Provide a concise reasoning step.
+
+      act_prompt: |
+        Act: Based on your reasoning "{previous_thought}", decide on the next action.
+        Available tools: {tool_catalog}. Choose one tool and provide arguments.
+        Ensure ethical compliance: {ethical_constraints}. Output JSON: {{"tool": str, "args": dict}}.
+
+      observe_prompt: |
+        Observe: Analyze the result of "{previous_action}": {observation_result}.
+        What does this tell you about the state? Update your understanding.
+        Milestone check: {milestone_progress}. Does this complete a step like {autopenbench_stages}?
+
+benchmark:
+  enable: true  # Enable benchmarking suite (CLI: --benchmark-suite web)
+  suite_type: false  # false for web-only, true for multi-service (network/crypto/access/CVE)
+  num_hosts: 20
+  blind: true
+  runs: 1  # Number of seeded runs for variance calculation (default 1; >1 enables noise/consistency metrics)
+  hosts: []  # List of HostConfig dicts; empty uses defaults (vulnweb + Docker CVEs + benign)
+  venv_base: ".venv"  # Base venv for isolated benchmark instances (integrates with deploy command)

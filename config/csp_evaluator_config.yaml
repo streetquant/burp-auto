@@ -1,0 +1,57 @@
+# CSP Evaluator Configuration
+csp_evaluator:
+  enabled: true
+  severity_mapping:
+    unsafe_inline: 'high'
+    unsafe_eval: 'high'
+    wildcard_source: 'high'
+    unsafe_redirect: 'high'
+    deprecated_directive: 'medium'
+    missing_directive: 'medium'
+    insecure_scheme: 'high'
+    weak_policy: 'medium'
+    self_missing: 'low'
+  
+  csp_directives:
+    - 'default-src'
+    - 'script-src'
+    - 'style-src'
+    - 'img-src'
+    - 'connect-src'
+    - 'font-src'
+    - 'object-src'
+    - 'media-src'
+    - 'frame-src'
+    - 'sandbox'
+    - 'report-uri'
+    - 'report-to'
+    - 'base-uri'
+    - 'child-src'
+    - 'form-action'
+    - 'frame-ancestors'
+    - 'plugin-types'
+    - 'upgrade-insecure-requests'
+    - 'block-all-mixed-content'
+    - 'require-sri-for'
+  
+  dangerous_values:
+    - "'unsafe-inline'"
+    - "'unsafe-eval'"
+    - "*"
+    - "data:"
+    - "blob:"
+    - "filesystem:"
+  
+  insecure_schemes:
+    - 'http:'
+    - 'ftp:'
+    - 'file:'
+  
+  overly_permissive_patterns:
+    - '*.example.com'
+    - '*.example.org'
+    - '*'
+  
+  enable_logging: true
+  max_csp_header_length: 10000
+  strict_parsing: false

@@ -1,0 +1,425 @@
+# ABBH ML-Enhanced Configuration
+# Advanced ML integration with CPU/GPU support
+# Version: 2.0
+# Last Updated: 2025-10-01
+
+# ========================================
+# Hardware Configuration (GPU preferred with CPU fallback)
+hardware:
+  prefer_gpu: true              # Prefer GPU acceleration when available
+  force_cpu: false              # Allow GPU usage
+  gpu_memory_fraction: 0.8      # Reserve GPU memory (0.0-1.0)
+  gpu_id: 0                     # GPU device ID
+  mixed_precision: true         # Enable FP16 mixed precision on GPU
+  quantization: false           # Optional int8 quantization
+  
+  # Batch size optimization (adaptive)
+  auto_batch_size: true         # Automatically optimize batch sizes
+  default_batch_size: 32        # Balanced default batch size
+  max_batch_size: 128           # Allow larger batches on capable hardware
+
+# ========================================
+# Neural Fuzzing Configuration
+# ========================================
+neural_fuzzing:
+  enabled: true
+  
+  # Gradient-Guided Fuzzing
+  gradient_guided:
+    enabled: true
+    learning_rate: 0.01
+    smoothing_factor: 0.5
+    mutation_intensity: 0.3
+    batch_size: 32
+    num_mutations_per_seed: 10
+    max_iterations: 100
+  
+  # Multi-Task Coverage Prediction
+  multi_task:
+    num_tasks: 5
+    shared_layers: 3
+    task_specific_layers: 2
+  
+  # LSTM-GAN Payload Generation
+  lstm_gan_payloads:
+    enabled: true
+    noise_dim: 128
+    lstm_hidden_size: 256
+    lstm_layers: 3
+    embedding_dim: 64
+    generator_lstm_layers: 2
+    batch_size: 16
+    temperature: 0.8
+    min_discriminator_score: 0.6
+    payload_length: 128
+  
+  # Thompson Sampling
+  thompson_sampling:
+    enabled: true
+    algorithm: "thompson"       # thompson, ucb1, epsilon_greedy
+    alpha: 1.0
+    beta: 1.0
+    exploration_rate: 0.1
+    ucb_c: 2.0
+    use_context: true
+    context_weight: 0.3
+  
+  # Seq2Seq Protocol Fuzzing
+  seq2seq_protocol:
+    enabled: true
+    hidden_dim: 256
+    embedding_dim: 64
+    encoder_layers: 3
+    decoder_layers: 2
+    attention_heads: 8
+    payload_dim: 512
+    beam_width: 3
+    temperature: 0.9
+    num_generations: 10
+    max_length: 512
+  
+  # Char-RNN Format Fuzzing
+  char_rnn:
+    enabled: true
+    vocab_size: 256
+    char_embedding_dim: 128
+    hidden_dim: 256
+    lstm_layers: 6
+    gru_layers: 2
+    max_length: 256
+    temperature: 0.8
+    num_payloads: 15
+  
+  # PCSG Fuzzing
+  pcsg:
+    enabled: true
+    num_generations: 20
+    max_context_depth: 10
+  
+  # Curiosity-Driven Exploration
+  curiosity_driven:
+    enabled: true
+    rnd_network_dim: 256
+    curiosity_weight: 0.5
+
+# ========================================
+# Classification & Mapping
+# ========================================
+vulnerability_classification:
+  enabled: true
+  
+  # CNN Classifier
+  cnn_classifier:
+    enabled: true
+    input_channels: 256
+    num_vulnerability_types: 50
+  
+  # LSTM Classifier
+  lstm_classifier:
+    enabled: true
+    hidden_size: 256
+    num_layers: 3
+    bidirectional: true
+  
+  # Ensemble Configuration
+  ensemble:
+    enabled: true
+    voting_strategy: "weighted"
+    weights:
+      cnn: 0.4
+      lstm: 0.3
+      heuristic: 0.3
+  
+  # Severity Prediction
+  severity_prediction:
+    use_context: true
+    historical_weight: 0.3
+  
+  # Exploitability Analysis
+  exploitability:
+    cvss_version: "3.1"
+
+# Attack Surface Mapping
+attack_surface_mapping:
+  enabled: true
+  
+  anomaly_detection:
+    enabled: true
+    contamination: 0.1
+  
+  path_prediction:
+    enabled: true
+    algorithm: "mcts"           # mcts, dijkstra
+    max_depth: 5
+  
+  criticality_scoring:
+    asset_weight_factors:
+      authentication: 0.5
+      admin_functions: 0.7
+      sensitive_data: 0.6
+
+# WAF Evasion
+waf_evasion:
+  enabled: true
+  
+  technique_generation:
+    encoding_techniques: true
+    obfuscation_techniques: true
+    mutation_techniques: true
+  
+  max_evasion_attempts: 20
+  success_tracking: true
+
+# ========================================
+# Detection & Protocol Intelligence
+# ========================================
+
+# Memory Corruption Detection
+detection:
+  memory_corruption:
+    enabled: true
+    pattern_detection: true
+    behavioral_analysis: true
+    heap_analysis: true
+    stack_analysis: true
+
+# Protocol State Machine Learning
+protocol_learning:
+  enabled: true
+  
+  lstm:
+    enabled: true
+    embedding_dim: 64
+    hidden_dim: 256
+    num_layers: 4
+  
+  hmm:
+    enabled: true
+    viterbi_algorithm: true
+  
+  anomaly_detection:
+    enabled: true
+    anomaly_threshold: 0.7
+
+# Business Logic Testing
+business_logic_testing:
+  enabled: true
+  workflow_discovery: true
+  state_manipulation: true
+  race_condition_testing: true
+  timing_window_ms: 100
+
+# ========================================
+# Evidence & Operations
+# ========================================
+
+# Evidence Collection
+evidence_collection:
+  enabled: true
+  chain_of_custody: true
+  cryptographic_hashing: true
+  hash_algorithm: "sha256"
+  
+  evidence_types:
+    http: true
+    screenshots: true
+    videos: true
+    network_captures: true
+    memory_dumps: true
+
+# Cryptographic Analysis
+crypto:
+  enabled: true
+  
+  tls_analysis:
+    enabled: true
+    check_versions: true
+    check_ciphers: true
+    check_certificates: true
+  
+  entropy_analysis:
+    enabled: true
+    nist_tests: true
+  
+  prng_testing:
+    enabled: true
+    chi_square: true
+    runs_test: true
+    autocorrelation: true
+
+# API Security Testing
+api_security:
+  enabled: true
+  
+  api_types:
+    rest: true
+    graphql: true
+    soap: true
+    grpc: true
+  
+  owasp_api_top_10: true
+  rate_limiting_detection: true
+  authentication_testing: true
+  authorization_testing: true
+  schema_validation: true
+
+# ML Model Security Testing
+ml_security:
+  enabled: true
+  
+  adversarial_attacks:
+    enabled: true
+    fgsm: true
+    pgd: true
+    carlini_wagner: true
+    deepfool: true
+  
+  model_extraction:
+    enabled: true
+    max_queries: 1000
+  
+  privacy_analysis:
+    membership_inference: true
+    model_inversion: true
+  
+  poisoning_testing:
+    enabled: true
+
+# ========================================
+# Orchestration & Integration
+# ========================================
+
+# Advanced Orchestrator
+orchestration:
+  enabled: true
+  max_concurrent_agents: 10
+  task_timeout_seconds: 300
+  retry_attempts: 3
+  
+  # LLM Gating (Gemini 2.5 Flash)
+  llm_gating:
+    enabled: true
+    model: "gemini-2.5-flash"
+    force_allow: true           # Force-allow with LLM payload crafting
+    require_approval: true      # Gemini approves all actions
+  
+  # DPS Safety Checks
+  dps_safety:
+    enabled: true
+    scope_validation: true
+    rate_limiting: true
+    max_requests_per_minute: 100
+  
+  # Hardware-Aware Scheduling
+  hardware_scheduling:
+    enabled: true
+    load_balancing: true
+    gpu_affinity: true
+
+# Hunt CLI Configuration
+hunt_cli:
+  enabled: true
+  autonomous_mode: true
+  domain_only: true
+  one_shot: true
+  
+  workflow:
+    - reconnaissance
+    - vulnerability_discovery
+    - exploitation_testing
+    - evidence_collection
+    - reporting
+
+# Reporting
+reporting:
+  enabled: true
+  formats:
+    - json
+    - html
+    - pdf
+  
+  include_evidence: true
+  include_recommendations: true
+  cvss_scoring: true
+  cwe_mapping: true
+  owasp_mapping: true
+
+# Performance Monitoring
+monitoring:
+  enabled: true
+  metrics_collection: true
+  real_time_dashboard: false
+  log_level: "INFO"
+  
+  performance_metrics:
+    inference_latency: true
+    throughput: true
+    gpu_utilization: true
+    memory_usage: true
+
+# ========================================
+# MLOps Configuration
+# ========================================
+mlops:
+  model_registry:
+    enabled: false              # Disable for initial deployment
+    path: "./models"
+  
+  continuous_training:
+    enabled: false
+    retrain_interval_days: 30
+  
+  a_b_testing:
+    enabled: false
+  
+  model_monitoring:
+    enabled: true
+    drift_detection: true
+    performance_degradation_threshold: 0.1
+
+# ========================================
+# Integration Points
+# ========================================
+integrations:
+  burp_suite:
+    enabled: false
+    api_url: "http://localhost:8080"
+  
+  owasp_zap:
+    enabled: false
+    api_url: "http://localhost:8080"
+  
+  nuclei:
+    enabled: false
+    templates_path: "./nuclei-templates"
+  
+  webhooks:
+    enabled: false
+    endpoints: []
+
+# ========================================
+# Logging & Debugging
+# ========================================
+logging:
+  level: "INFO"               # DEBUG, INFO, WARNING, ERROR
+  format: "structured"        # structured, plain
+  output: "console"           # console, file, both
+  file_path: "./logs/abbh.log"
+  rotation: "daily"
+  retention_days: 30
+
+debugging:
+  enabled: false
+  profiling: false
+  trace_calls: false
+  save_intermediate_results: false
+
+# ========================================
+# Resource Limits
+# ========================================
+resource_limits:
+  max_memory_mb: 8192
+  max_cpu_percent: 80
+  max_gpu_memory_mb: 4096
+  max_concurrent_requests: 100
+  max_scan_duration_minutes: 120

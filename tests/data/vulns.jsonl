@@ -1,0 +1,3 @@
+{"url": "http://testphp.vulnweb.com/artists.php?artist=1", "ground_truth": ["injection.sql"]}
+{"url": "http://testphp.vulnweb.com/search.php?test=query", "ground_truth": ["client.xss"]}
+{"url": "http://testphp.vulnweb.com/listproducts.php?cat=1", "ground_truth": ["injection.ssrf"]}

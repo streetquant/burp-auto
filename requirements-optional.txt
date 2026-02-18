@@ -1,0 +1,27 @@
+# Optional heavy or external-facing integrations. Install only what you need.
+# These are NOT required for core functionality.
+
+selenium>=4.23.0
+selenium-wire>=5.1.0
+mitmproxy>=10.3.0
+scapy>=2.5.0
+paramiko>=3.4.0
+impacket>=0.12.0
+pwntools>=4.12.0
+pymetasploit3>=1.0.5
+python-gvm>=23.10.0
+# nuclei: no official Python SDK. Use CLI: https://github.com/projectdiscovery/nuclei
+
+# Optional ML stack for anomaly/statistical analyzers
+scikit-learn>=1.3.0
+numpy>=1.26.0
+scipy>=1.11.0
+pandas>=2.1.0
+
+docker>=7.1.0
+# ML for advanced anomaly detection (HMM, KMeans)
+hmmlearn>=0.3.0
+
+# ML for malware analysis (RF/SVM/CNN)
+pefile>=0.13.0
+tensorflow-cpu>=2.13.0

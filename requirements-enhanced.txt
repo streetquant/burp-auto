@@ -1,0 +1,86 @@
+# Enhanced Requirements for Burp Auto Framework
+# This file includes all dependencies needed for the full integrated system
+
+# Core dependencies
+aiohttp>=3.8.0
+pydantic>=2.0.0
+PyYAML>=6.0
+Jinja2>=3.1.0
+plotly>=5.15.0
+pandas>=2.0.0
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# AI/ML dependencies
+google-generativeai>=0.3.0
+openai>=1.0.0
+transformers>=4.30.0
+torch>=2.0.0
+tensorflow>=2.13.0
+keras>=2.13.0
+
+# Web scraping and automation
+playwright>=1.35.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+selenium>=4.10.0
+
+# Database and storage
+sqlalchemy>=2.0.0
+asyncpg>=0.28.0
+redis>=4.6.0
+pymongo>=4.4.0
+
+# Security and networking
+cryptography>=41.0.0
+requests>=2.31.0
+urllib3>=2.0.0
+httpx>=0.24.0
+mitmproxy>=10.0.0
+
+# Data processing and analysis
+jsonschema>=4.18.0
+python-dateutil>=2.8.0
+tqdm>=4.65.0
+
+# Visualization and reporting
+weasyprint>=59.0
+reportlab>=4.0.0
+python-docx>=0.8.0
+
+# Utility libraries
+click>=8.1.0
+colorama>=0.4.0
+rich>=13.0.0
+tabulate>=0.9.0
+
+# Development and testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.4.0
+pre-commit>=3.3.0
+
+# Optional dependencies for advanced features
+docker>=6.1.0
+kubernetes>=28.1.0
+boto3>=1.28.0
+azure-storage-blob>=12.17.0
+google-cloud-storage>=2.10.0
+
+# Performance and monitoring
+psutil>=5.9.0
+memory-profiler>=0.61.0
+line-profiler>=4.1.0
+
+# Additional dependencies for enhanced functionality
+networkx>=3.1
+graphviz>=0.20.0
+python-igraph>=0.10.0
+stagehand>=0.5.4
+# Grammar-based fuzzing
+fandango-fuzzer>=1.0.0

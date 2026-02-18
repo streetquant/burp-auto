@@ -1,0 +1,193 @@
+# AI Bug Hunter Configuration
+---
+# LLM Configuration
+llm:
+  provider: "gemini"
+  model: "gemini-2.5-pro-latest"
+  max_tokens: 8192
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 40
+  timeout: 120
+  retries: 3
+
+# Scanning Configuration
+scanning:
+  # Crawler settings
+  max_concurrent_requests: 10
+  request_delay: 0.1  # Seconds between requests
+  timeout: 30  # Request timeout in seconds
+  respect_robots: true  # Respect robots.txt
+  max_crawl_depth: 5  # Maximum depth for crawling
+  max_pages_per_domain: 100  # Maximum pages to crawl per domain
+  
+  # Browser settings
+  browser:
+    headless: true
+    timeout: 30
+    wait_for_network_idle: true
+    viewport_width: 1920
+    viewport_height: 1080
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  
+  # HTTP settings
+  http:
+    user_agents:
+      - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+      - "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+      - "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+    accept_languages:
+      - "en-US,en;q=0.9"
+      - "en;q=0.8"
+    accept_headers:
+      - "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+
+# Exploitation Configuration
+exploitation:
+  # Payload settings
+  max_payloads_per_target: 20
+  payload_generation:
+    use_ai: true
+    context_aware: true
+    adaptive_encoding: true
+  
+  # Rate limiting
+  rate_limiting:
+    requests_per_minute: 60
+    burst_allowance: 10
+  
+  # Safety controls
+  safety:
+    validate_payloads: true
+    allow_dangerous_payloads: false
+    scope_only: true
+    max_request_size: 8192  # Maximum request size in bytes
+    allowed_http_methods:
+      - "GET"
+      - "POST"
+      - "HEAD"
+  
+  # Vulnerability types to test
+  vulnerability_types:
+    - SQL_INJECTION
+    - CROSS_SITE_SCRIPTING
+    - COMMAND_INJECTION
+    - PATH_TRAVERSAL
+    - OPEN_REDIRECT
+    - SSRF
+    - FILE_UPLOAD
+    - CORS_MISCONFIGURATION
+    - INFORMATION_DISCLOSURE
+
+# Analysis Configuration
+analysis:
+  # Hypothesis formation
+  hypothesis_engine:
+    use_ai: true
+    confidence_threshold: 0.5
+    max_hypotheses_per_target: 50
+    learning_enabled: true
+  
+  # Response analysis
+  response_analysis:
+    max_response_size: 1048576  # 1MB
+    analyze_headers: true
+    analyze_body: true
+    extract_parameters: true
+    detect_technologies: true
+
+# Storage Configuration
+storage:
+  evidence_directory: "./output/evidence"
+  reports_directory: "./output/reports"
+  database_path: "./data/ai_bug_hunter.db"
+  
+  # Evidence storage settings
+  evidence_storage:
+    format: "jsonl"
+    compress_large_evidence: true
+    max_evidence_size: 1048576  # 1MB
+    tamper_proof: true
+
+# Proxy Configuration
+proxy:
+  enabled: false
+  server: "http://127.0.0.1:8080"
+  insecure: false
+  intercept_requests: true
+  intercept_responses: true
+
+# Reporting Configuration
+reporting:
+  formats:
+    - "json"
+    - "html"
+    - "markdown"
+  include_evidence: true
+  include_recommendations: true
+  include_cve_info: true
+  severity_filter:
+    minimum: "low"
+    maximum: "critical"
+  confidence_filter:
+    minimum: "low"
+    maximum: "high"
+
+# Intelligence Configuration
+intelligence:
+  cve_lookup:
+    enabled: true
+    database_path: "./data/cve_database.db"
+    update_frequency_hours: 24
+  technology_detection:
+    enabled: true
+    signature_file: "./data/technology_signatures.json"
+  threat_intelligence:
+    enabled: false
+    feeds: []
+
+# Learning Configuration
+learning:
+  enabled: true
+  model_path: "./models/ai_bug_hunter_model.pkl"
+  training_data_path: "./data/training_data.jsonl"
+  feedback_collection: true
+  adaptive_payload_generation: true
+
+# Security Configuration
+security:
+  # Scope settings
+  scope:
+    allowed_domains: []
+    blocked_domains: []
+    allowed_paths: []
+    blocked_paths: []
+  
+  # Authentication
+  authentication:
+    enabled: false
+    type: "form"  # form, header, token, oauth
+    credentials: {}
+
+# Performance Configuration
+performance:
+  # Memory management
+  memory:
+    max_cache_size: 1000
+    cache_ttl_minutes: 60
+    garbage_collection_interval: 300  # Seconds
+  
+  # Concurrency settings
+  concurrency:
+    max_workers: 4
+    worker_timeout: 300  # Seconds
+    queue_size: 1000
+
+# Debug Configuration
+debug:
+  enabled: false
+  log_level: "INFO"
+  log_file: "./logs/ai_bug_hunter.log"
+  log_format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  verbose_output: false
+  save_debug_info: false

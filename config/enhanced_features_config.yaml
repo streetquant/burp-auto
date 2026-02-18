@@ -1,0 +1,47 @@
+# Configuration for Enhanced Features
+
+# Repeater settings
+repeater:
+  default_headers:
+    User-Agent: "Burp-Auto-Repeater/1.0"
+  timeout: 10
+
+# Flow Mapper settings
+flow_mapper:
+  max_nodes: 1000
+
+# Browser Analyzer settings
+browser_analyzer:
+  # Currently no specific settings, but can be extended
+  enabled: true
+
+# Port Scanner settings
+port_scanner:
+  default_ports: [80, 443, 8080, 8443]
+  timeout: 1.0
+
+# CSP Evaluator settings
+csp_evaluator:
+  enabled: true
+
+# Hakrawler Features settings
+hakrawler:
+  enabled: true
+
+# Wappalyzer and Tech Analyzer settings
+tech_analyzer:
+  enabled: true
+  nvd_api_url: "https://services.nvd.nist.gov/rest/json/cves/1.0"
+
+# Supply Chain Analyzer settings
+supply_chain:
+  enabled: true
+  sbom_format: "cyclonedx"
+
+# Logic Mapper settings
+logic_mapper:
+  max_path_length: 5
+
+# JS Analyzer settings
+js_analyzer:
+  enabled: true

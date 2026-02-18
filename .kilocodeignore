@@ -1,0 +1,23 @@
+# ── ignore every hidden file or folder ─────────────────────────
+.*
+# keep the ignore file itself
+!.kilocodeignore
+
+# ── common bulky tooling folders ───────────────────────────────
+.venv/
+env/
+node_modules/
+dist/
+build/
+
+# ── VCS & IDE metadata ─────────────────────────────────────────
+.git/
+.idea/
+.vscode/
+.DS_Store
+.coverage        
+.env.example     
+.github/         
+.gitignore       
+.pytest_cache/   
+.ruff_cache/ 

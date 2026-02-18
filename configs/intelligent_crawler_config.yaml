@@ -1,0 +1,93 @@
+# File: configs/intelligent_crawler_config.yaml
+
+crawler:
+  strategy:
+    max_depth: 4
+    adaptive_depth: true
+    breadth_first_ratio: 0.7
+    priority_patterns:
+      - '/admin'
+      - '/api'
+      - '/debug'
+      - '/config'
+      - '/backup'
+      - '/test'
+      - '/.git'
+      - '/wp-admin'
+      - '/phpmyadmin'
+    depriority_patterns:
+      - '/static'
+      - '/css'
+      - '/js'
+      - '/images'
+      - '/fonts'
+      - '/media'
+    interesting_parameters:
+      - 'id'
+      - 'user'
+      - 'username'
+      - 'email'
+      - 'token'
+      - 'api_key'
+      - 'session'
+      - 'auth'
+      - 'file'
+      - 'path'
+      - 'url'
+      - 'redirect'
+      - 'return'
+      - 'next'
+      - 'callback'
+    max_pages_per_depth:
+      0: 50
+      1: 100
+      2: 200
+      3: 150
+      4: 100
+      5: 50
+  
+  performance:
+    max_queue_size: 5000
+    max_requests: 10000
+    javascript_timeout: 2000
+    page_load_timeout: 30000
+    capture_screenshots: false
+    concurrent_pages: 5
+    
+  ai_features:
+    use_ai_prioritization: true
+    ai_batch_size: 50
+    ai_temperature: 0.1
+    
+  recovery:
+    checkpoint_interval: 100  # Save checkpoint every N requests
+    max_retries: 3
+    retry_delay: 5
+    
+scope:
+  included_domains:
+    - 'target.com'
+    - '.target.com'  # Include subdomains
+  excluded_paths:
+    - '/logout'
+    - '/signout'
+    - '/delete'
+  respect_robots_txt: true
+  
+evidence:
+  store_html: false
+  store_screenshots: false
+  compress_evidence: true
+  retention_days: 7
+  
+notifications:
+  tactical_agents:
+    sql_injection:
+      enabled: true
+      priority_threshold: 1.2
+    xss:
+      enabled: true
+      priority_threshold: 1.0
+    api_discovery:
+      enabled: true
+      priority_threshold: 1.5

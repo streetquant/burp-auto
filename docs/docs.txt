@@ -1,0 +1,1967 @@
+# Introduction to the AI Bug Bounty Hunter
+
+This document provides a high-level overview of the `burp-auto` project, an advanced, AI-powered web application security testing framework. The project's core philosophy is to create a "Unified Hunter" that intelligently orchestrates all phases of the bug hunting process, from reconnaissance to exploitation and reporting.
+
+## Core Philosophy
+
+The central theme of this enhancement is the **"Unified Hunter,"** a single, cohesive workflow that intelligently orchestrates all phases of the bug hunting process. This eliminates the need for separate modes and ensures that insights from one phase are seamlessly passed to the next, creating a powerful feedback loop that improves the effectiveness of the entire system.
+
+## Overview
+
+burp-auto is a next-generation, AI-powered web application security testing framework that combines traditional security scanning with advanced artificial intelligence, machine learning, and autonomous agent techniques. The framework provides comprehensive security testing capabilities including AI-powered bug hunting, ML-enhanced fuzzing, autonomous agents, advanced evidence collection, and comprehensive reporting.
+
+This enhanced version of the Burp Auto Framework integrates **FANDANGO** (a sophisticated grammar-based fuzzer) with advanced AI capabilities to create a powerful, autonomous bug bounty hunting system that operates like a human security researcher.
+
+## Key Features
+
+-   **AI-Powered Bug Hunting**: Leverages LLMs for intelligent vulnerability detection, hypothesis formation, and context-aware payload generation.
+-   **ML-Enhanced Security Testing**: Includes a Neural Fuzzing Engine, LSTM-GAN Payload Generation, and anomaly detection for advanced vulnerability discovery.
+-   **Autonomous Agents**: Self-directed security testing with a hierarchical agent architecture, including strategic, tactical, and support agents.
+-   **Comprehensive Scanning**: Integration of passive, active, and API security testing (REST/GraphQL).
+-   **Advanced Attack Surface Mapping**: Real-time mapping of the attack surface, critical path analysis, and technology profiling.
+-   **Grammar-Based Payload Generation**: Uses FANDANGO to generate sophisticated payloads that satisfy both syntactic and semantic constraints.
+-   **Headless Browser Testing**: Comprehensive browser automation for exploit validation.
+-   **Advanced Evidence Collection**: Secure, tamper-proof evidence storage with chain of custody tracking and detailed reporting.
+-   **ReACT (Reasoning + Acting) Framework**: Advanced reasoning system that combines logical thinking with action execution to make intelligent security testing decisions.
+-   **Application Context Engine (ACE)**: System that builds lightweight application graphs and extracts features from HTTP interactions to provide deeper context for testing.
+-   **Distributed Coordination**: Support for distributed security testing across multiple nodes to increase throughput and scalability.
+-   **Distributed and Scalable Architecture**: Supports distributed fuzzing and resource orchestration for large-scale assessments.# Getting Started with ABBH
+
+This guide will help you set up and start using ABBH for automated security testing.
+
+## 1. Installation
+
+### Prerequisites
+- Python 3.8+
+- `pip` package manager
+- A virtual environment (recommended)
+- Gemini API key (for AI features)
+- Docker (for containerized deployment, optional)
+
+### Setup Steps
+
+1.  **Clone the repository:**
+    ```bash
+    git clone <repository-url>
+    cd burp-auto
+    ```
+
+2.  **Create a virtual environment:**
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate # On Windows: venv\Scripts\activate
+    ```
+
+3.  **Install dependencies:**
+    ```bash
+    # Upgrade pip
+    pip install --upgrade pip
+
+    # Install core dependencies
+    pip install -r requirements.txt
+    pip install -r requirements-ai.txt
+
+    # Install browser automation dependencies
+    pip install playwright
+    playwright install
+    ```
+
+4.  **Set up environment variables:**
+    ```bash
+    # Copy environment template
+    cp .env.example .env
+
+    # Edit .env and add your Gemini API key
+    # GEMINI_API_KEY=your_api_key_here
+    ```
+
+5.  **Run the setup scripts:**
+    ```bash
+    python scripts/setup_ai_bug_hunter.py
+    python scripts/setup_enhanced.py
+    ```
+
+## 2. Configuration
+
+ABBH is configured using YAML files in the `configs/` directory. The main configuration file is `config/default.yaml`. You can create custom configurations for different scenarios.
+
+Key configuration sections include:
+- **LLM Settings**: Controls AI model selection and parameters.
+- **Scanning Settings**: Controls crawling and scanning behavior.
+- **ML Settings**: Controls neural fuzzing and ML-based testing.
+- **Agent Settings**: Controls autonomous agent behavior.
+- **Storage Settings**: Controls evidence storage and database settings.
+
+For a detailed guide on configuration, see the [CONFIGURATION.md](CONFIGURATION.md) file.
+
+## 3. Running Your First Scan
+
+The primary way to use ABBH is through the `hunt` command, which orchestrates the entire autonomous testing process.
+
+### Basic Autonomous Hunt
+
+```bash
+# Run a complete assessment with default settings
+python main.py hunt http://testphp.vulnweb.com/
+```
+
+This command will:
+1.  Perform reconnaissance to discover the application's attack surface.
+2.  Use the Gemini LLM to form hypotheses about potential vulnerabilities.
+3.  Execute targeted testing using specialized agents.
+4.  Generate comprehensive reports with findings.
+
+### Aggressive Scan (with caution)
+
+For authorized testing, you can enable a more aggressive mode.
+
+```bash
+# Enable force-allow for faster testing (only on authorized targets!)
+python main.py hunt http://testphp.vulnweb.com/ \
+  --force-allow-all \
+  --parallel-agents 3 \
+  --aggressive-mode
+```
+
+### Programmatic Usage
+
+You can also use ABBH programmatically in your own Python scripts.
+
+```python
+import asyncio
+from abbh.integration.unified_integration import IntegratedBurpAuto
+
+async def main():
+    # Initialize the integrated system
+    integrated_system = IntegratedBurpAuto()
+
+    # Run comprehensive security scan
+    target = "http://testphp.vulnweb.com/"
+    results = await integrated_system.run_scan(target)
+
+    # Print summary
+    print(f"Scan completed with {results['summary']['total_findings']} findings")
+    print(f"Duration: {results['summary']['duration_seconds']:.2f} seconds")
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+## 4. Understanding the Output
+
+After a scan, check the `output/` directory for the following artifacts:
+
+-   `findings.jsonl`: A line-delimited JSON file containing all discovered vulnerabilities.
+-   `interactions.jsonl`: A log of all HTTP interactions made during the scan.
+-   `entry_catalog.json`: A map of the discovered attack surface.
+-   `aggregate_status.json`: A summary of the scan status.
+-   `screenshots/`: Visual evidence of certain vulnerabilities (e.g., XSS).
+-   `reports/`: Generated reports in various formats (HTML, PDF, etc.).
+
+## 5. Next Steps
+
+-   **Review Findings**: Manually review the `findings.jsonl` file to validate the discovered vulnerabilities.
+-   **Explore Documentation**: Read through the `docs/` directory to understand the architecture, advanced features, and other components.
+-   **Customize Scans**: Create custom YAML configuration files to tailor the scanning process to your specific needs.
+-   **Contribute**: We welcome contributions! See the main `README.md` for guidelines.# Architecture Overview
+
+This document provides a high-level overview of the ABBH (AI Bug Bounty Hunter) architecture, designed for comprehensive and intelligent security testing.
+
+## Core Philosophy: The Unified Hunter
+
+The central architectural theme is the **"Unified Hunter,"** a single, cohesive workflow that intelligently orchestrates all phases of the bug hunting process. This eliminates the need for separate, disjointed modes and ensures that insights from one phase are seamlessly passed to the next, creating a powerful feedback loop that improves the effectiveness of the entire system.
+
+The architecture is built on a modular, scalable, and extensible foundation, allowing for the integration of new technologies and techniques as they emerge.
+
+## High-Level Architecture Diagram
+
+The following diagram illustrates the major components and their interactions within the ABBH framework.
+
+*(A more detailed logic map can be found in `logic_map.png`)*
+
+```
++-------------------------------------------------+
+|               Unified Hunter Interface          |
+|                  (CLI / API)                    |
++------------------------+------------------------+
+                         |
+           +-------------v-------------+
+           |  Central Reasoning Engine |
+           |        (Gemini LLM)       |
+           +-------------+-------------+
+                         |
+           +-------------v-------------+
+           |  Pipeline Orchestrator    |
+           +-------------+-------------+
+                         |
++------------------------+------------------------+
+|                        |                        |
+v                        v                        v
++------------+      +------------+      +------------+
+| Reconnaissance |      |  Testing   |      | Reporting  |
+| Agents     |      | Agents     |      | Agents     |
++------------+      +------------+      +------------+
+| - Crawler  |      | - Fuzzer   |      | - Evidence |
+| - Mapper   |      | - Scanner  |      | - Notifier |
+| - Profiler |      | - Exploiter|      |            |
++------------+      +------------+      +------------+
+```
+
+## Key Architectural Components
+
+### 1. Central Reasoning Engine
+-   **Description**: The "brain" of the system, powered by the Gemini Large Language Model (LLM). It is responsible for high-level strategic decision-making, hypothesis generation, and coordinating the overall testing process.
+-   **Responsibilities**:
+    -   Analyzing reconnaissance data to understand the target application.
+    -   Forming hypotheses about potential vulnerabilities.
+    -   Selecting the appropriate testing agents for a given task.
+    -   Refining testing strategies based on incoming results.
+
+### 2. Pipeline Orchestrator
+-   **Description**: A sophisticated state machine that manages the end-to-end security testing workflow. It translates the high-level strategies from the Central Reasoning Engine into concrete, actionable steps.
+-   **Responsibilities**:
+    -   Managing the lifecycle of different testing phases (recon, testing, reporting).
+    -   Dispatching tasks to the appropriate agents.
+    -   Aggregating results and feeding them back to the Central Reasoning Engine.
+    -   Ensuring a seamless flow of information between components.
+
+### 3. Autonomous Agents
+-   **Description**: A collection of specialized agents, each designed to perform a specific task within the security testing workflow. These agents operate semi-autonomously, guided by the Pipeline Orchestrator.
+-   **Agent Categories**:
+    -   **Reconnaissance Agents**: Discover and map the application's attack surface (e.g., `IntelligentCrawlerAgent`, `AttackSurfaceMapperAgent`).
+    -   **Testing Agents**: Actively probe for vulnerabilities (e.g., `NeuralFuzzerAgent`, `SQLiAgent`, `XSSAgent`).
+    -   **Exploitation Agents**: Attempt to validate and exploit discovered vulnerabilities (e.g., `ExploitEngineAgent`).
+    -   **Support Agents**: Perform auxiliary tasks like evidence collection, reporting, and monitoring (e.g., `EvidenceCollectorAgent`, `ReportingAgent`).
+
+### 4. Application Context Engine (ACE)
+-   **Description**: The Application Context Engine (ACE) is a critical component that builds and maintains a comprehensive understanding of the target application's structure, behavior, and business logic. It creates lightweight application graphs and extracts features from HTTP interactions to provide deeper context to other components.
+-   **Responsibilities**:
+    -   Building application graphs that represent the structure and relationships within the target application
+    -   Extracting features from HTTP requests and responses for deeper analysis
+    -   Maintaining navigation state and session information across requests
+    -   Tracking authentication flows and identifying potential authorization issues
+    -   Inferring business logic patterns to identify high-value testing targets
+    -   Providing context to agents for more targeted and effective testing
+    -   Managing conversation history for multi-agent coordination
+
+### 5. Knowledge Graph
+-   **Description**: A dynamic, real-time representation of the target application and the system's understanding of it. It stores information about endpoints, parameters, technologies, potential vulnerabilities, and their relationships.
+-   **Responsibilities**:
+    -   Providing a centralized repository of contextual information for all agents.
+    -   Enabling advanced analysis, such as identifying critical paths and attack vectors.
+    -   Persisting state between scans, allowing for continuous learning.
+
+### 6. Evidence and Reporting System
+-   **Description**: A secure and robust system for collecting, storing, and presenting evidence of vulnerabilities.
+-   **Responsibilities**:
+    -   Capturing detailed information for each potential finding, including HTTP requests/responses, screenshots, and logs.
+    -   Ensuring the integrity of evidence through a chain of custody.
+    -   Generating comprehensive, human-readable reports in various formats.
+
+## Data Flow and Interaction
+
+1.  The user initiates a hunt via the **Unified Hunter Interface**.
+2.  The **Central Reasoning Engine** analyzes the target and creates an initial testing plan.
+3.  The **Pipeline Orchestrator** executes the plan, starting with reconnaissance agents.
+4.  Reconnaissance agents populate the **Knowledge Graph** with information about the target.
+5.  The Central Reasoning Engine uses this information to form hypotheses and directs the Orchestrator to deploy testing agents.
+6.  Testing agents probe for vulnerabilities, sending their results back to the Orchestrator and updating the Knowledge Graph.
+7.  The **Evidence Collector** captures detailed proof for any potential findings.
+8.  This cycle continues, with the Central Reasoning Engine refining its strategy based on real-time feedback.
+9.  Once the testing is complete, the **Reporting Agent** generates a final report summarizing the findings.# Configuration Guide
+
+ABBH is highly configurable, allowing you to tailor its behavior for different targets and testing scenarios. Configuration is managed through YAML files located in the `configs/` directory.
+
+## Configuration Layers
+
+The system uses a layered configuration approach:
+1.  **`config/default.yaml`**: The base configuration file containing default settings for all parameters.
+2.  **Custom Configuration Files**: You can create your own YAML files (e.g., `my_config.yaml`) to override specific settings from the default configuration.
+3.  **Command-Line Arguments**: Many configuration parameters can be overridden at runtime using command-line flags.
+
+When the application starts, it merges these layers, with command-line arguments taking the highest precedence.
+
+## Main Configuration File (`config/default.yaml`)
+
+This file is the central point for configuring the entire system. Below is a breakdown of the key sections.
+
+### `llm` Section
+
+This section configures the Large Language Model (LLM) used by the Central Reasoning Engine.
+
+```yaml
+llm:
+  provider: "gemini"
+  model: "gemini-1.5-pro-latest"
+  temperature: 0.7
+  max_output_tokens: 4096
+  # Controls the "aggressiveness" of the AI's hypotheses
+  force_allow:
+    # If true, allows the LLM to test endpoints that might otherwise be blocked
+    enabled: false
+    # A list of specific checks to bypass (e.g., "is_logout_path")
+    toggles: []
+```
+
+-   `provider`: The LLM provider (currently supports "gemini").
+-   `model`: The specific model to use.
+-   `temperature`: Controls the creativity of the LLM's responses (0.0 for deterministic, >1.0 for highly creative).
+-   `max_output_tokens`: The maximum number of tokens the LLM can generate in a single response.
+-   `force_allow`: Settings to bypass certain safety checks, useful for authorized and aggressive scanning.
+
+### `scanner` Section
+
+This section controls the behavior of the web crawler and scanner.
+
+```yaml
+scanner:
+  # Maximum depth for the crawler
+  max_depth: 5
+  # Maximum number of pages to crawl
+  max_pages: 100
+  # User-Agent string to use for requests
+  user_agent: "ABBH/1.0"
+  # List of file extensions to ignore during crawling
+  exclude_extensions:
+    - ".css"
+    - ".js"
+    - ".png"
+    - ".jpg"
+  # Rate limiting for requests (requests per second)
+  rate_limit: 10
+```
+
+### `ml` Section
+
+This section configures the machine learning components, particularly the Neural Fuzzing engine.
+
+```yaml
+ml:
+  neural_fuzzing:
+    enabled: true
+    # Number of fuzzing iterations per parameter
+    iterations: 1000
+    # The ML model to use for generating fuzzing inputs
+    model: "lstm_gan" # Can be "lstm_gan" or "drl"
+  anomaly_detection:
+    enabled: true
+    # The sensitivity threshold for detecting anomalies
+    threshold: 0.95
+```
+
+### `agents` Section
+
+This section allows for fine-tuning the behavior of the autonomous agents.
+
+```yaml
+agents:
+  # The number of tactical agents that can run in parallel
+  parallel_agents: 2
+  # Per-agent configuration overrides
+  agent_configs:
+    SQLiAgent:
+      # Use a more aggressive set of payloads for the SQLi agent
+      payload_set: "aggressive"
+    XSSAgent:
+      # Enable headless browser validation for all potential XSS findings
+      use_browser: true
+```
+
+### `storage` Section
+
+This section defines where and how the system stores its data.
+
+```yaml
+storage:
+  # The main directory for all scan outputs
+  output_dir: "output/"
+  # Database connection string for storing persistent data (e.g., Knowledge Graph)
+  database_uri: "sqlite:///abbh_data.db"
+  evidence:
+    # The directory to store evidence files (screenshots, logs, etc.)
+    store_path: "output/evidence/"
+    # Whether to encrypt sensitive evidence
+    encrypt: false
+```
+
+## Creating Custom Configurations
+
+To create a custom configuration, simply create a new YAML file in the `configs/` directory and specify only the parameters you want to override.
+
+**Example: `configs/stealthy_scan.yaml`**
+
+```yaml
+# A configuration for a slow, stealthy scan
+scanner:
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+  rate_limit: 1 # 1 request per second
+
+llm:
+  temperature: 0.2 # Be less creative and more deterministic
+```
+
+## Using Custom Configurations
+
+You can specify a custom configuration file using the `--config` command-line argument.
+
+```bash
+# Run a hunt using the stealthy_scan configuration
+python main.py hunt http://testphp.vulnweb.com/ --config stealthy_scan
+```
+
+The system will load `default.yaml` first, and then merge the settings from `stealthy_scan.yaml` on top of it.
+
+## Advanced Configuration Options
+
+ABBH includes many advanced configuration options for fine-tuning the security testing process:
+
+### Neural Fuzzing Configuration
+```yaml
+neural_fuzzing:
+  enabled: true
+  gradient_guided:
+    enabled: true
+    learning_rate: 0.01
+    mutation_intensity: 0.35
+  lstm_gan_payloads:
+    enabled: true
+    generator_layers: 3
+    discriminator_layers: 2
+    lstm_hidden_size: 128
+  seq2seq_protocol:
+    enabled: true
+    encoder_layers: 3
+    decoder_layers: 3
+    hidden_dim: 128
+  char_rnn:
+    enabled: true
+    lstm_layers: 3
+    char_embedding_dim: 128
+  pcsg:
+    enabled: true
+    max_context_depth: 10
+  thompson_sampling:
+    enabled: true
+    alpha: 1.0
+    beta: 1.0
+  parallel_fuzzing:
+    max_workers: 4
+```
+
+### Distributed Coordination Configuration
+```yaml
+coordination:
+  enabled: true
+  redis_url: "redis://localhost:6379/0"
+  max_concurrent_agents: 10
+  heartbeat_interval: 30
+  task_timeout: 300
+```
+
+### Evidence Collection Configuration
+```yaml
+evidence_collection:
+  enabled: true
+  chain_of_custody: true
+  cryptographic_hashing: true
+  hash_algorithm: "sha256"
+  evidence_types:
+    http: true
+    screenshots: true
+    videos: true
+    network_captures: true
+    memory_dumps: true
+  encryption:
+    enabled: true
+    algorithm: "AES-256-GCM"
+    key_rotation: true
+```
+
+### Application Context Engine (ACE) Configuration
+```yaml
+ace:
+  enabled: true
+  enable_history: true
+  max_history_length: 25000
+  summarization_threshold: 0.8
+```
+
+### Vulnerability Classification Configuration
+```yaml
+vulnerability_classification:
+  enabled: true
+  cnn_classifier:
+    enabled: true
+    input_channels: 256
+    num_vulnerability_types: 50
+  lstm_classifier:
+    enabled: true
+    hidden_size: 256
+    num_layers: 3
+    bidirectional: true
+  ensemble:
+    enabled: true
+    voting_strategy: "weighted"
+    weights:
+      cnn: 0.4
+      lstm: 0.3
+      heuristic: 0.3
+  severity_prediction:
+    use_context: true
+    historical_weight: 0.3
+  exploitability:
+    cvss_version: "3.1"
+```
+
+These advanced configuration options allow for fine-grained control over ABBH's behavior and capabilities.
+```yaml
+ace:
+  enabled: true
+  enable_history: true
+  max_history_length: 25000
+  summarization_threshold: 0.8
+```
+
+### Vulnerability Classification Configuration
+```yaml
+vulnerability_classification:
+  enabled: true
+  cnn_classifier:
+    enabled: true
+    input_channels: 256
+    num_vulnerability_types: 50
+  lstm_classifier:
+    enabled: true
+    hidden_size: 256
+    num_layers: 3
+    bidirectional: true
+  ensemble:
+    enabled: true
+    voting_strategy: "weighted"
+    weights:
+      cnn: 0.4
+      lstm: 0.3
+      heuristic: 0.3
+  severity_prediction:
+    use_context: true
+    historical_weight: 0.3
+  exploitability:
+    cvss_version: "3.1"
+```
+
+These advanced configuration options allow for fine-grained control over ABBH's behavior and capabilities.
+python main.py hunt http://testphp.vulnweb.com/ --config stealthy_scan
+```
+
+The system will load `default.yaml` first, and then merge the settings from `stealthy_scan.yaml` on top of it.# CLI Reference
+
+The primary way to interact with ABBH is through its command-line interface (CLI), accessed via `main.py`. The CLI is built using Python's `argparse` and provides a set of commands and options to control the security testing process.
+
+## Main Command: `hunt`
+
+The `hunt` command is the main entry point for running a complete, autonomous security assessment.
+
+### Usage
+
+```bash
+python main.py hunt <target_url> [options]
+```
+
+### Arguments
+
+-   **`<target_url>`** (Required): The root URL of the target application to be tested.
+
+### Options
+
+-   **`--config <config_name>`**:
+    -   Specifies a custom YAML configuration file to use from the `configs/` directory (without the `.yaml` extension).
+    -   Example: `--config stealthy_scan`
+
+-   **`--parallel-agents <number>`**:
+    -   Sets the number of tactical agents that can run concurrently.
+    -   Overrides the `agents.parallel_agents` setting in the configuration file.
+    -   Example: `--parallel-agents 4`
+
+-   **`--aggressive-mode`**:
+    -   A boolean flag that enables a more aggressive scanning profile. This may include more intrusive payloads and a higher request rate.
+    -   **Use with caution and only on authorized targets.**
+
+-   **`--force-allow-all`**:
+    -   A boolean flag that bypasses many of the LLM's safety heuristics. This allows the AI to test potentially destructive paths (like logout functions) that it would normally avoid.
+    -   **Use with extreme caution and only on non-production, authorized targets.**
+
+-   **`--output-dir <directory>`**:
+    -   Specifies a custom directory for storing scan outputs.
+    -   Overrides the `storage.output_dir` setting in the configuration file.
+    -   Example: `--output-dir /tmp/scan_results`
+
+-   **`--resume-scan <scan_id>`**:
+    -   Resumes a previously interrupted scan from its last known state. The `scan_id` corresponds to the output directory name.
+    -   Example: `--resume-scan http_testphp_vulnweb_com_1678886400`
+
+-   **`--no-db`**:
+    -   A boolean flag that disables database logging. The Knowledge Graph will be stored in-memory only and will not persist between runs.
+
+-   **`--report-formats <formats>`**:
+    -   A comma-separated list of report formats to generate.
+    -   Available formats: `html`, `pdf`, `json`, `xml`.
+    -   Example: `--report-formats html,pdf`
+
+## Utility Commands
+
+In addition to the main `hunt` command, the CLI provides several utility commands for managing the system.
+
+### `test-config`
+
+Validates a configuration file to ensure it is well-formed and all required parameters are present.
+
+#### Usage
+```bash
+python main.py test-config [--config <config_name>]
+```
+
+### `list-agents`
+
+Lists all available autonomous agents and a brief description of their function.
+
+#### Usage
+```bash
+python main.py list-agents
+```
+
+### `run-benchmark`
+
+Executes the benchmarking suite to evaluate the system's performance against a set of standardized tests.
+
+#### Usage
+```bash
+python main.py run-benchmark [--suite <suite_name>]
+```
+-   **`--suite`**: Specifies which benchmark suite to run (e.g., `web_security`, `ml_performance`).
+
+## Examples
+
+**1. Standard Hunt**
+Run a standard security assessment on a target URL.
+```bash
+python main.py hunt http://testphp.vulnweb.com/
+```
+
+**2. Aggressive Hunt with Custom Config**
+Run an aggressive scan using a custom configuration file and 4 parallel agents.
+```bash
+python main.py hunt http://testphp.vulnweb.com/ --config aggressive_profile --parallel-agents 4 --aggressive-mode
+```
+
+**3. Resuming a Scan**
+Resume a scan that was previously stopped.
+```bash
+python main.py hunt http://testphp.vulnweb.com/ --resume-scan http_testphp_vulnweb_com_1678886400
+```
+
+**4. Generating Multiple Report Formats**
+Run a scan and generate both HTML and PDF reports.
+```bash
+python main.py hunt http://testphp.vulnweb.com/ --report-formats html,pdf# Autonomous Agents
+
+The autonomous agents are the workhorses of the ABBH system. They are specialized, semi-autonomous components designed to perform specific tasks within the security testing workflow. This modular design allows for flexibility, scalability, and easy extension of the system's capabilities.
+
+## Agent Hierarchy
+
+The agents are organized into a three-tiered hierarchy, reflecting a typical penetration testing methodology:
+
+1.  **Strategic Agent (The "General")**:
+    -   This is the Central Reasoning Engine (powered by Gemini). It sits at the top of the hierarchy and is responsible for overall strategy and decision-making. It analyzes the target, forms high-level hypotheses, and directs the lower-level agents.
+
+2.  **Tactical Agents (The "Lieutenants")**:
+    -   These agents are responsible for executing specific types of security tests. They receive high-level goals from the Strategic Agent and translate them into concrete actions.
+    -   Examples: `SQLiAgent`, `XSSAgent`, `AuthBypassAgent`.
+
+3.  **Support Agents (The "Specialists")**:
+    -   These agents provide specialized services that are used by other agents throughout the testing process.
+    -   Examples: `IntelligentCrawlerAgent`, `EvidenceCollectorAgent`, `ReportingAgent`.
+
+## Key Agent Categories and Examples
+
+### 1. Reconnaissance Agents
+
+These agents are responsible for discovering and mapping the application's attack surface.
+
+-   **`IntelligentCrawlerAgent`**:
+    -   **Function**: Navigates the target application to discover pages, endpoints, forms, and parameters.
+    -   **Features**: It uses heuristics to prioritize interesting paths and can handle complex, JavaScript-heavy applications. It feeds all discovered information into the central Knowledge Graph.
+
+-   **`AttackSurfaceMapperAgent`**:
+    -   **Function**: Analyzes the data from the crawler to build a comprehensive map of the attack surface.
+    -   **Features**: Identifies technologies used (e.g., Apache, PHP, MySQL), profiles API endpoints (REST, GraphQL), and determines the relationships between different parts of the application.
+
+-   **`SecurityCriticalPathAnalyzerAgent`**:
+    -   **Function**: Identifies the most critical paths and business logic flows within the application.
+    -   **Features**: It prioritizes testing on high-value targets like authentication, payment processing, and administrative functions.
+
+### 2. Testing Agents (Tactical)
+
+These agents actively probe for specific types of vulnerabilities. They are dispatched by the Strategic Agent based on its hypotheses.
+
+-   **`SQLiAgent`**:
+    -   **Function**: Tests for SQL injection vulnerabilities.
+    -   **Features**: Uses a combination of classic techniques, context-aware payloads generated by the LLM, and out-of-band detection methods.
+
+-   **`XSSAgent`**:
+    -   **Function**: Tests for Cross-Site Scripting (XSS) vulnerabilities.
+    -   **Features**: Injects a variety of payloads and uses a headless browser to confirm the execution of JavaScript, reducing false positives.
+
+-   **`AuthBypassAgent`**:
+    -   **Function**: Attempts to bypass authentication and authorization controls.
+    -   **Features**: Tests for common vulnerabilities like insecure direct object references (IDOR), broken access control, and weak session management.
+
+-   **`NeuralFuzzerAgent`**:
+    -   **Function**: A highly advanced agent that uses machine learning to generate intelligent fuzzing inputs.
+    -   **Features**: It employs a Neural Fuzzing Engine and LSTM-GAN models to create novel payloads that are more likely to trigger undiscovered bugs.
+
+### 3. Support Agents
+
+These agents provide essential services to the rest of the system.
+
+-   **`EvidenceCollectorAgent`**:
+    -   **Function**: Securely collects and stores evidence for every potential vulnerability.
+    -   **Features**: It captures full HTTP requests and responses, takes screenshots of browser-based exploits (e.g., XSS), and maintains a chain of custody for all evidence.
+
+-   **`ReportingAgent`**:
+    -   **Function**: Generates comprehensive, human-readable reports at the end of a scan.
+    -   **Features**: It can create reports in multiple formats (HTML, PDF, JSON) and includes detailed descriptions, reproduction steps, and risk ratings for each finding.
+
+-   **`DynamicPrioritizationAgent`**:
+    -   **Function**: Continuously re-prioritizes testing efforts based on real-time results.
+    -   **Features**: If one agent discovers a promising lead, this agent can dynamically allocate more resources to that area of the application.
+
+## Agent Collaboration: The "Dynamic Collaboration" Model
+
+Agents in the ABBH system do not operate in isolation. They use a "Dynamic Collaboration" model, sharing information and coordinating their actions through the central Knowledge Graph and Pipeline Orchestrator.
+
+-   **Example Workflow**:
+    1.  The `IntelligentCrawlerAgent` discovers a new API endpoint: `/api/v1/user/{id}`.
+    2.  The `AttackSurfaceMapperAgent` identifies that this endpoint is likely written in Python with a PostgreSQL backend.
+    3.  The **Strategic Agent** sees this information and hypothesizes that the `{id}` parameter might be vulnerable to SQL injection.
+    4.  It dispatches the `SQLiAgent` with the specific goal of testing that endpoint.
+    5.  The `SQLiAgent` confirms a time-based SQL injection vulnerability.
+    6.  The `EvidenceCollectorAgent` is triggered to capture the proof.
+    7.  The **Strategic Agent** now knows the application is vulnerable to SQLi and may dispatch the `SQLiAgent` to test other, similar endpoints with higher priority.
+
+This collaborative, feedback-driven approach allows the system to operate much like a human penetration testing team, where different specialists work together to achieve a common goal.
+
+## Advanced Agent Types
+
+ABBH includes several specialized agent types that leverage advanced AI and ML techniques:
+
+### Neural Fuzzing Agents
+
+- **`NeuralFuzzerAgent`**:
+  - **Function**: Uses neural networks for intelligent fuzzing (LSTM-GAN, DRL, etc.)
+  - **Features**: Generates payloads using advanced ML models, applies grammar-based mutation, and uses evolutionary algorithms to improve fuzzing effectiveness.
+
+- **`CharRNNFuzzer`**:
+  - **Function**: Character-level RNN-based fuzzing for grammar-aware input generation
+  - **Features**: Uses character-level neural networks to generate fuzzing inputs that respect syntax rules
+
+- **`Seq2SeqProtocolFuzzer`**:
+  - **Function**: Sequence-to-sequence protocol fuzzing for complex protocols
+  - **Features**: Applies sequence-to-sequence models to understand and fuzz protocol structures
+
+- **`PCSGFuzzer`**:
+  - **Function**: Probabilistic Context-Sensitive Grammar fuzzing
+  - **Features**: Uses probabilistic models to generate inputs that respect complex grammatical constraints
+
+### Context Agents
+
+- **`ApplicationModelBuilder`**:
+  - **Function**: Infers API specifications and data models from HTTP interactions
+  - **Features**: Builds application models to guide more targeted testing
+
+- **`BusinessModelDeconstructorAgent`**:
+  - **Function**: Analyzes business purpose and identifies valuable assets through web research
+  - **Features**: Identifies high-value targets based on business context
+
+- **`HighValueTargetIdentificationAgent`**:
+  - **Function**: Prioritizes critical targets based on business context
+  - **Features**: Uses business logic analysis to identify most valuable targets
+
+- **`UserJourneyMapperAgent`**:
+  - **Function**: Maps intended user workflows for different application roles
+  - **Features**: Understands user flows to identify business logic vulnerabilities
+
+### Deception Agents
+
+- **`SocialEngineeringVectorAgent`**:
+  - **Function**: Simulates social engineering attacks against support systems
+  - **Features**: Tests for human-factor vulnerabilities
+
+- **`TrustBoundaryAnalysisAgent`**:
+  - **Function**: Analyzes trust relationships with third-party services
+  - **Features**: Identifies trust boundary issues in integrations
+
+### Fuzzing Agents
+
+- **`ParallelFuzzingExecutor`**:
+  - **Function**: Executes fuzzing operations in parallel
+  - **Features**: Improves fuzzing throughput by running multiple fuzzers concurrently
+
+- **`CuriosityDrivenExplorer`**:
+  - **Function**: Implements curiosity-driven exploration for better coverage
+  - **Features**: Uses reinforcement learning with intrinsic motivation to explore novel states
+
+- **`SeedScheduler`**:
+  - **Function**: Uses Thompson sampling for intelligent seed scheduling
+  - **Features**: Optimizes seed selection based on past performance# AI and Machine Learning Features
+
+ABBH integrates a suite of advanced AI and Machine Learning technologies to move beyond traditional scanning techniques and emulate the reasoning of a human security expert.
+
+## 1. Central Reasoning Engine (Gemini LLM)
+
+At the core of the system is the Central Reasoning Engine, powered by the Gemini Large Language Model (LLM). This engine acts as the "brain" of the operation, providing strategic direction and deep contextual understanding.
+
+### Key Capabilities:
+
+-   **Hypothesis Generation**: After the initial reconnaissance phase, the LLM analyzes the gathered information (endpoints, technologies, parameters) to form educated hypotheses about likely vulnerabilities. For example, it might see a `?file=` parameter on a PHP page and hypothesize a Local File Inclusion (LFI) vulnerability.
+
+-   **Context-Aware Payload Generation**: Instead of using generic payload lists, the LLM can generate payloads that are tailored to the specific context of the application. For instance, if it identifies a username "admin", it might craft SQL injection payloads that specifically try to manipulate the 'admin' account.
+
+-   **Dynamic Strategy Refinement**: The LLM continuously analyzes the results of ongoing tests. If a particular testing path is proving fruitless, it can de-prioritize it. Conversely, if an agent finds a promising lead, the LLM can pivot the entire strategy to focus on that area, mimicking a human researcher's intuition.
+
+### ReACT (Reasoning + Acting) Prompting System
+-   **Description**: A sophisticated reasoning framework that combines reasoning and acting in a cyclical process. The system alternates between generating thoughts, taking actions, and observing results to make informed decisions about security testing.
+-   **Key Components**:
+    -   **Reasoning Engine**: Analyzes the current state and context to generate logical reasoning steps
+    -   **Action Executor**: Selects and executes appropriate tools or agents based on reasoning
+    -   **Observation Analyzer**: Processes the results of actions and updates the system's understanding
+    -   **Reflection Module**: Evaluates the effectiveness of previous steps and adjusts future strategies
+-   **Benefits**:
+    -   Enables more structured and logical decision-making in vulnerability discovery
+    -   Allows for adaptive responses based on real-time feedback
+    -   Provides traceability and explainability for the testing process
+    -   Integrates ethical constraints to ensure responsible testing
+
+-   **Root Cause Analysis**: When a vulnerability is confirmed, the LLM can analyze the evidence to provide a clear, natural-language explanation of the root cause and its potential business impact.
+
+## 2. ML-Enhanced Fuzzing (Neural Fuzzing)
+
+Traditional fuzzing often involves throwing random or semi-random inputs at an application. ABBH employs a far more intelligent approach called Neural Fuzzing.
+
+### Components:
+
+-   **LSTM-GAN Payload Generator**:
+    -   **What it is**: A Long Short-Term Memory (LSTM) Generative Adversarial Network (GAN) that is trained on a massive dataset of known, effective security payloads.
+    -   **How it works**: The GAN learns the underlying structure and patterns of successful attack payloads. It can then generate entirely new, syntactically correct, and semantically plausible payloads that have a higher chance of discovering zero-day vulnerabilities.
+
+-   **Deep Reinforcement Learning (DRL) Fuzzing**:
+    -   **What it is**: A model that uses reinforcement learning to guide the fuzzing process.
+    -   **How it works**: The DRL agent is rewarded for actions (fuzzing inputs) that increase code coverage or trigger interesting application behavior (e.g., crashes, hangs, unique error messages). Over time, it learns to automatically generate inputs that explore the deepest and most complex parts of an application.
+
+-   **Advanced Fitness Functions**:
+    -   The success of the ML fuzzing models is guided by a set of sophisticated "fitness functions" that measure how "good" a fuzzing input is. These go beyond simple code coverage and look for subtle indicators of potential vulnerabilities, such as timing variations, changes in memory usage, and detailed error analysis.
+
+## 3. Anomaly Detection
+
+The system uses machine learning to build a baseline model of "normal" application behavior. It can then flag any deviations from this baseline as potential anomalies worthy of investigation.
+
+### Key Features:
+
+-   **Behavioral Profiling**: The anomaly detection engine monitors various parameters during runtime, including response times, content lengths, and HTTP status codes.
+-   **Vulnerability Detection**: This is particularly effective for discovering subtle vulnerabilities that don't always produce a clear error message, such as:
+    -   **Time-based SQL Injection**: A slight delay in response time can be flagged as an anomaly.
+    -   **Blind XXE**: An unexpected connection to an external server can be detected.
+    -   **Subtle Information Leakage**: A small change in response content can be identified.
+
+## 4. Dynamic Vulnerability Classification
+
+After a potential vulnerability is identified, a machine learning classifier is used to automatically assess its type and severity.
+
+-   **How it works**: The classifier is trained on a large dataset of labeled vulnerabilities. It analyzes features from the evidence (e.g., HTTP responses, error messages, application behavior) to predict the vulnerability category (e.g., SQLi, XSS, RCE) and assign a preliminary risk score.
+-   **Benefits**: This provides instant feedback to the Central Reasoning Engine, allowing it to make faster and more accurate decisions about the next steps in the testing process.# Intelligent Crawler
+
+The Intelligent Crawler is a core component of the reconnaissance phase in ABBH. Unlike traditional crawlers that exhaustively follow every link, the Intelligent Crawler uses a combination of heuristics and machine learning to efficiently map the application's attack surface and prioritize interesting areas for testing.
+
+## Key Features
+
+### 1. Technology-Aware Crawling
+-   The crawler doesn't just see a web page; it understands the underlying technology. It identifies the web server (e.g., Nginx, Apache), backend language (e.g., PHP, Java, Node.js), and frontend framework (e.g., React, Angular).
+-   This information is used to tailor the crawling strategy. For example, if it detects a WordPress site, it knows to specifically look for `wp-admin` and `wp-content` directories.
+
+### 2. LLM-Powered Path Prioritization
+-   The crawler works in conjunction with the Central Reasoning Engine (LLM) to prioritize its crawl path.
+-   As the crawler discovers new links and endpoints, it sends them to the LLM, which provides a "priority score" based on how likely the path is to lead to a vulnerability.
+-   For example, links containing keywords like `admin`, `debug`, `test`, `id`, `user`, or `file` will be assigned a higher priority and explored first.
+
+### 3. Dynamic and Adaptive Crawling
+-   The crawler adapts its behavior based on what it finds. If it discovers a directory that is returning a large number of 403 Forbidden errors, it will de-prioritize that path.
+-   Conversely, if it finds a section of the site with many forms and input parameters, it will focus more of its resources there.
+
+### 4. Handling Modern Web Applications
+-   **JavaScript Rendering**: The crawler integrates a headless browser (Playwright) to render JavaScript-heavy applications. This allows it to discover links, buttons, and API endpoints that are only created after the initial page load, which is crucial for testing modern Single-Page Applications (SPAs).
+-   **API Endpoint Discovery**: It is specifically designed to find and catalog API endpoints, including RESTful and GraphQL APIs. It does this by listening for `fetch` and `XMLHttpRequest` events in the browser and by parsing JavaScript files for API routes.
+
+### 5. Session Management and Authentication
+-   The crawler can be configured with authentication credentials (e.g., cookies, tokens) to perform an authenticated crawl.
+-   It includes logic to detect when a session has expired and can automatically re-authenticate to continue the crawl, ensuring comprehensive coverage of user-only areas.
+
+### 6. Resumable and Distributed Crawling
+-   **Resumable**: Crawl state is continuously saved to the database. If a crawl is interrupted, it can be resumed from the exact point where it left off, saving significant time on large applications.
+-   **Distributed**: The crawling workload can be distributed across multiple worker nodes, allowing for the rapid mapping of very large and complex websites.
+
+## How It Works: The Crawling Loop
+
+1.  **Seed URL**: The crawl begins with one or more seed URLs provided by the user.
+2.  **Fetch and Render**: The crawler fetches the page. If it's a modern web app, it uses the headless browser to fully render the page and execute JavaScript.
+3.  **Extract Links and Endpoints**: It extracts all `<a>` tags, form actions, and API endpoints discovered through network interception.
+4.  **Prioritize with LLM**: The list of new URLs is sent to the Central Reasoning Engine, which returns a prioritized list.
+5.  **Add to Queue**: The prioritized URLs are added to the crawl queue.
+6.  **Update Knowledge Graph**: Information about the current page (technologies, parameters, etc.) is added to the central Knowledge Graph.
+7.  **Repeat**: The crawler takes the highest-priority URL from the queue and repeats the process.
+
+This intelligent, feedback-driven approach ensures that the most critical and potentially vulnerable parts of an application are tested first, maximizing the efficiency and effectiveness of the entire security assessment.# Grammar-Based Fuzzing with FANDANGO
+
+ABBH integrates **FANDANGO**, a highly sophisticated, grammar-based fuzzing engine. This moves beyond traditional fuzzing by understanding the underlying language or protocol of the target, allowing it to generate inputs that are both syntactically correct and semantically plausible.
+
+## What is Grammar-Based Fuzzing?
+
+Traditional fuzzers often generate random or malformed inputs. While this can find simple bugs, it is often ineffective against complex targets that expect highly structured data (e.g., APIs, complex file formats, network protocols).
+
+Grammar-based fuzzing starts with a formal **grammar** that defines the rules of the target language. The fuzzer then uses this grammar to generate inputs that conform to these rules. This allows it to:
+-   Penetrate deeper into the application's logic.
+-   Satisfy initial parsing and validation checks.
+-   Discover more complex and subtle vulnerabilities.
+
+## The FANDANGO Engine
+
+FANDANGO is a state-of-the-art fuzzer that forms a key part of ABBH's testing capabilities.
+
+### Key Features:
+
+1.  **Grammar-Driven Generation**:
+    -   FANDANGO uses grammars (defined in a custom `.fan` format or converted from standard formats like ANTLR) to produce valid inputs. For example, when fuzzing a SQL parser, it will generate syntactically correct SQL queries, not just random strings.
+
+2.  **Constraint Solving**:
+    -   This is one of FANDANGO's most powerful features. It can solve complex constraints to generate inputs that satisfy specific semantic conditions.
+    -   **Example**: Imagine a protocol where a `length` field must match the actual length of a `payload` field. A traditional fuzzer would almost never get this right. FANDANGO can be told about this constraint and will automatically generate inputs where the `length` field is always correct, allowing it to test the deeper logic that processes the `payload`.
+
+3. **Evolutionary Algorithms**:
+    -   FANDANGO uses evolutionary algorithms to "evolve" its inputs over time. It starts with a population of valid inputs and then applies mutation and crossover operations to create new inputs.
+    -   Inputs that trigger interesting behavior (e.g., new code coverage, slower response times) are considered "fitter" and are more likely to be used to generate the next generation of inputs. This process, guided by advanced fitness functions, allows the fuzzer to automatically home in on buggy parts of the code.
+
+4.  **Grammar-Based Mutation**:
+    -   When FANDANGO mutates an input, it does so in a way that respects the grammar. Instead of flipping random bits, it might replace a valid keyword with another valid keyword, or a number with another number. This "smart" mutation is far more efficient at finding logic bugs than simple, random mutation.
+
+## How ABBH Uses FANDANGO
+
+FANDANGO is not just a standalone tool; it is deeply integrated into the ABBH workflow.
+
+1.  **Automatic Grammar Inference**:
+    -   For common protocols and data formats (e.g., HTTP, JSON, SQL), ABBH can automatically select a pre-defined grammar. For more complex or proprietary targets, it can attempt to infer a basic grammar by observing valid application traffic.
+
+2.  **LLM-Assisted Constraint Generation**:
+    -   The Central Reasoning Engine (LLM) can analyze application logic to suggest constraints for FANDANGO. For example, if it sees JavaScript code like `if (user_role === 'admin')`, it can instruct FANDANGO to generate inputs where the `user_role` field is specifically set to "admin" to test privileged functionality.
+
+3.  **Targeted Fuzzing**:
+    -   Instead of fuzzing the entire application, the Pipeline Orchestrator directs the `NeuralFuzzerAgent` (which uses FANDANGO) to fuzz specific, high-value targets identified during the reconnaissance and hypothesis generation phases. This focuses the power of the fuzzer where it is most likely to yield results.
+
+## FANDANGO CLI Interface and Usage
+
+FANDANGO provides a command-line interface for direct interaction and advanced usage. The CLI allows users to:
+
+- Generate fuzzing inputs from grammar files
+- Parse and validate inputs against grammars
+- Execute evolutionary algorithms with custom parameters
+- Convert between different grammar formats (ANTLR, DTD, etc.)
+
+### Example CLI Commands:
+
+```bash
+# Generate inputs using a grammar file
+python -m abbh.fuzzing.fandango -g my_grammar.fan --population-size 50 --generations 10
+
+# Parse an input against a grammar
+python -m abbh.fuzzing.fandango -g my_grammar.fan --parse "valid_input_string"
+
+# Convert ANTLR grammar to FANDANGO format
+python -m abbh.fuzzing.fandango --convert-grammar input.g4 output.fan
+```
+
+## Integration with Neural Fuzzing Components
+
+FANDANGO integrates with several neural network-based fuzzing components:
+
+- **CharRNNFuzzer**: Uses character-level RNN for grammar-aware fuzzing
+- **Seq2SeqProtocolFuzzer**: Applies sequence-to-sequence models for protocol-specific fuzzing
+- **ParallelFuzzingExecutor**: Executes multiple FANDANGO instances in parallel
+- **PCSGFuzzer**: Implements Probabilistic Context-Sensitive Grammar fuzzing
+- **SeedScheduler**: Uses Thompson sampling for intelligent seed scheduling
+
+## Example: Fuzzing a Custom Image Parser
+
+Imagine an application that accepts a custom image format with a header containing a `magic_number`, `width`, `height`, and `data_length`.
+
+-   A **traditional fuzzer** would send random bytes, and it would be extremely unlikely to ever generate a valid header that gets past the initial parsing stage.
+-   **FANDANGO**, given a grammar for the image format, would:
+    1.  Always generate the correct `magic_number`.
+    2. Generate various valid values for `width` and `height`.
+    3.  Crucially, it would use its constraint solver to ensure that the `data_length` field always matches the actual length of the image data it generates.
+    4. It would then apply grammar-based mutations to the image data itself, which is far more likely to trigger a bug in the complex image rendering logic than simply corrupting the header.# Attack Surface Mapping and Analysis
+
+A deep understanding of the target's attack surface is fundamental to any effective security assessment. ABBH goes far beyond simple crawling by building a rich, dynamic model of the application, its technologies, and its potential weak points. This process is managed by a set of specialized reconnaissance agents.
+
+## The Knowledge Graph
+
+At the heart of the attack surface model is the **Knowledge Graph**, a centralized database that stores a real-time representation of the system's understanding of the target. It's more than just a list of URLs; it's a structured graph that connects different pieces of information.
+
+### Key Entities in the Knowledge Graph:
+-   **Endpoints**: URLs, API routes, and their parameters.
+-   **Technologies**: The backend language, web server, database, and frontend frameworks.
+-   **Data Entities**: The types of data the application works with (e.g., `user`, `product`, `order`).
+-   **Business Logic**: The likely purpose of different endpoints (e.g., `login`, `search`, `checkout`).
+-   **Potential Vulnerabilities**: Hypotheses generated by the LLM about what might be vulnerable.
+
+## The Mapping Process
+
+The attack surface is mapped in a multi-stage process:
+
+### 1. Initial Reconnaissance (Crawling)
+-   The `IntelligentCrawlerAgent` performs the initial discovery, finding pages, links, and API endpoints.
+-   As it crawls, it performs basic **technology profiling** by inspecting HTTP headers (e.g., `Server`, `X-Powered-By`) and page content.
+-   All discovered information is immediately fed into the Knowledge Graph.
+
+### 2. Deep Technology Profiling
+-   Once the initial crawl is complete, the `AttackSurfaceMapperAgent` takes over.
+-   It analyzes the collected data to build a more detailed technology profile. This can involve:
+    -   **Fingerprinting Frameworks**: Looking for specific files, cookies, or HTML patterns that indicate a particular framework (e.g., `wp-content` for WordPress, `__VIEWSTATE` for ASP.NET).
+    -   **Analyzing JavaScript**: Parsing JavaScript files to find API routes, secret tokens, and information about frontend libraries.
+    -   **Error-Based Fingerprinting**: Sending deliberately malformed requests to trigger verbose error messages that can reveal the underlying database or server-side language.
+
+### 3. Security Critical Path Analysis
+-   Understanding the application's business logic is crucial for prioritizing tests. The `SecurityCriticalPathAnalyzerAgent` is responsible for this.
+-   It uses a combination of heuristics and LLM-based analysis to identify the most critical paths in the application. These are the sequences of actions that, if compromised, would have the greatest impact.
+-   **Examples of Critical Paths**:
+    -   User Registration -> Login -> View Profile -> Change Password
+    -   Browse Products -> Add to Cart -> Checkout -> Payment Processing
+    -   Admin Login -> User Management -> Delete User
+-   These critical paths are given the highest priority for in-depth testing, ensuring that the most valuable parts of the application are scrutinized first.
+
+### 4. Parameter and Endpoint Analysis
+-   For every discovered endpoint and parameter, the system performs a detailed analysis:
+    -   **Data Type Inference**: Is the parameter a number, a string, a file upload, a URL?
+    -   **Contextual Analysis**: What is the likely purpose of this parameter? The LLM is used to analyze parameter names (`id`, `user`, `file`, `redirect_url`) to guess their function.
+    -   **Reflection Analysis**: The system checks where and how user-supplied input in a parameter is "reflected" back in the application's response. This is a key indicator for vulnerabilities like XSS and Open Redirect.
+
+## How the Attack Map is Used
+
+The detailed attack surface map stored in the Knowledge Graph is the foundation for all subsequent testing activities.
+
+-   **Hypothesis Generation**: The Central Reasoning Engine uses the map to generate its testing hypotheses. An endpoint that accepts a file upload on a PHP server will trigger a different set of hypotheses than a numeric ID parameter on a Java/SQL backend.
+-   **Targeted Testing**: The `SQLiAgent` won't waste time testing an endpoint that clearly doesn't interact with a database. The system uses the map to dispatch the right agent for the right job.
+-   **Contextual Payloads**: The LLM uses the contextual information from the map to craft its payloads. If it knows a parameter is expecting a date, it will generate date-based payloads.
+
+This comprehensive, analytical approach to attack surface mapping ensures that ABBH's testing is not random but is instead a focused, intelligent, and context-aware process.# Evidence Collection and Reporting
+
+Identifying vulnerabilities is only half the battle. A critical part of any security assessment is providing clear, reliable, and actionable evidence to support the findings. ABBH has a robust, built-in system for evidence collection and reporting.
+
+## Secure Evidence Store
+
+All evidence related to potential vulnerabilities is handled by the `EvidenceCollectorAgent` and stored in a secure and organized manner.
+
+### Key Features:
+
+1.  **Comprehensive Data Capture**: For every potential finding, the system automatically captures:
+    -   The full HTTP request that triggered the vulnerability.
+    -   The full HTTP response from the server.
+    -   A timestamp of when the event occurred.
+    -   The ID of the agent that discovered the finding.
+    -   A unique identifier for the evidence, creating a clear audit trail.
+
+2.  **Browser-Based Evidence**: For vulnerabilities that manifest in the browser (like Cross-Site Scripting), the system goes a step further:
+    -   It uses a headless browser to automatically take a **screenshot** of the exploit in action (e.g., the `alert()` box appearing on the page).
+    -   It captures any relevant **console logs** from the browser.
+
+3.  **Chain of Custody and Integrity**:
+    -   All evidence is stored in a way that ensures its integrity. Each piece of evidence is associated with a specific finding and can be traced back to the exact request that generated it.
+    -   (Optional) The evidence store can be configured to encrypt sensitive findings to protect them from unauthorized access.
+
+4.  **Centralized Storage**:
+    -   All evidence is stored in a structured format (typically JSON) within the `output/evidence/` directory. This makes it easy to review, export, and integrate with other security tools like defect trackers or SIEMs.
+
+### Advanced Evidence Collection Features
+
+-   **Grammar-Based Attack Evidence**: The system captures detailed evidence for grammar-based attacks, including derivation trees and constraint-solving information
+-   **Browser Test Evidence**: Captures screenshots, console logs, and DOM state when vulnerabilities are triggered in the browser
+-   **Network Traffic Evidence**: Records complete request/response pairs with headers, cookies, and session information
+-   **Exploit Chain Evidence**: Documents multi-step exploit chains with correlation between related findings
+-   **Temporal Evidence**: Records timing information for time-based attacks (e.g., blind SQL injection, time-based XSS)
+
+### Evidence Storage and Management
+
+-   **Secure Storage**: All evidence is stored in the `output/evidence/` directory with secure permissions
+-   **Encryption**: Optional encryption using AES-256-GCM for sensitive findings
+-   **Hashing**: SHA-256 hashing for integrity verification
+-   **Persistence**: Evidence is maintained across scan sessions for continuous monitoring
+
+## The Reporting Engine
+
+4.  **Centralized Storage**:
+    -   All evidence is stored in a structured format (typically JSON) within the `output/evidence/` directory. This makes it easy to review, export, and integrate with other security tools like defect trackers or SIEMs.
+
+## The Reporting Engine
+
+At the conclusion of a scan, the `ReportingAgent` uses the information in the Knowledge Graph and the evidence from the evidence store to generate comprehensive security reports.
+
+### Report Content
+
+A typical report for a single vulnerability includes:
+
+-   **Vulnerability Name and Severity**: A clear title (e.g., "High-Risk SQL Injection") and a severity rating (e.g., Critical, High, Medium, Low).
+-   **Executive Summary**: A natural-language description of the vulnerability and its potential business impact, often generated by the LLM.
+-   **Location**: The specific URL, parameter, or API endpoint that is vulnerable.
+-   **Reproduction Steps**: A clear, step-by-step guide on how to manually reproduce the vulnerability. This is crucial for developers to be able to fix the issue.
+-   **Evidence**: The captured evidence, including the full HTTP request/response and any relevant screenshots.
+-   **Remediation Advice**: General advice on how to fix the vulnerability, often including code examples or links to best practices (e.g., OWASP Cheat Sheets).
+
+### Supported Report Formats
+
+The reporting engine is modular and can be extended to support various formats. The default formats include:
+
+-   **HTML**: A user-friendly, interactive report that can be viewed in any web browser. It often includes features like syntax highlighting for code and embedded images for evidence.
+-   **PDF**: A portable, self-contained format that is easy to share and archive.
+-   **JSON**: A machine-readable format that contains all the raw data for the findings. This is useful for programmatic integration with other systems.
+-   **XML**: Another machine-readable format, often used for compatibility with older enterprise security tools.
+
+### Generating Reports
+
+Reports are generated automatically at the end of every `hunt` command. You can specify the desired formats using the `--report-formats` command-line argument.
+
+```bash
+# Run a scan and generate both HTML and JSON reports
+python main.py hunt http://testphp.vulnweb.com/ --report-formats html,json
+```
+
+The generated reports can be found in the `output/reports/` directory of your scan output. This robust evidence and reporting system ensures that the valuable findings from ABBH are not just identified, but are also communicated clearly and effectively, bridging the gap between automated testing and manual remediation.# Extensibility and Integration
+
+ABBH is designed to be a flexible and extensible framework. Its modular architecture makes it easy to add new capabilities, create custom agents, and integrate the system into a wider security ecosystem.
+
+## Creating a New Agent
+
+The autonomous agent framework is the primary mechanism for extending the testing capabilities of ABBH. Creating a new agent is a straightforward process.
+
+### Steps to Create a New Agent:
+
+1.  **Define the Agent Class**:
+    -   Create a new Python file in the `abbh/agents/` directory (or a suitable subdirectory).
+    -   Define a new class that inherits from the base `Agent` class (`from abbh.agents.base import Agent`).
+
+2.  **Implement the `run` Method**:
+    -   The core logic of your agent goes into the `run` method. This is an asynchronous method that receives a `target` and a `context` object.
+    -   The `run` method should perform the specific testing task of the agent and return a list of `Finding` objects.
+
+3.  **Register the Agent**:
+    -   To make the system aware of your new agent, you need to register it in the agent registry, which is typically located in `abbh/agents/__init__.py`.
+
+### Example: A Simple Header-Checking Agent
+
+Let's create a simple agent that checks for the presence of the `X-Frame-Options` security header.
+
+**1. Create the file `abbh/agents/custom/header_checker_agent.py`:**
+
+```python
+from abbh.agents.base import Agent, Finding
+from abbh.utils.http import send_request
+
+class HeaderCheckerAgent(Agent):
+    """
+    An agent that checks for the presence of the X-Frame-Options header.
+    """
+    async def run(self, target: str, context: dict) -> list[Finding]:
+        findings = []
+
+        # Send a GET request to the target URL
+        response = await send_request('GET', target)
+
+        # Check if the header is missing
+        if 'X-Frame-Options' not in response.headers:
+            finding = Finding(
+                vulnerability_name="Missing X-Frame-Options Header",
+                description="The application is missing the X-Frame-Options header, which makes it vulnerable to Clickjacking attacks.",
+                location=target,
+                severity="Medium",
+                evidence=f"Headers: {response.headers}"
+            )
+            findings.append(finding)
+
+        return findings
+```
+
+**2. Register the agent in `abbh/agents/__init__.py`:**
+
+```python
+# ... other agent imports
+from .custom.header_checker_agent import HeaderCheckerAgent
+
+# Add the new agent to the registry
+AGENT_REGISTRY = {
+    # ... other agents
+    "HeaderCheckerAgent": HeaderCheckerAgent,
+}
+```
+
+Now, the `HeaderCheckerAgent` can be invoked by the Central Reasoning Engine just like any other built-in agent.
+
+## CI/CD Integration
+
+Integrating automated security testing into your CI/CD pipeline is a critical practice for DevSecOps. ABBH can be easily integrated into pipelines (like Jenkins, GitLab CI, or GitHub Actions) to provide security feedback on every build.
+
+### Key Integration Points:
+
+-   **Triggering Scans**: Use the ABBH CLI to trigger a scan as a build step in your pipeline. You can target the staging environment where the latest code has been deployed.
+-   **Failing the Build**: The CLI can be configured to exit with a non-zero status code if vulnerabilities of a certain severity (e.g., "High" or "Critical") are found. This can automatically fail the build, preventing vulnerable code from being promoted to production.
+-   **Machine-Readable Reports**: Use the JSON report format (`--report-formats json`) to programmatically parse the scan results within your pipeline.
+
+### Example: GitHub Actions Workflow
+
+This example workflow runs an ABBH scan whenever code is pushed to the `main` branch.
+
+```yaml
+name: ABBH Security Scan
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v2
+
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.9'
+
+    - name: Install ABBH dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install -r requirements-ai.txt
+
+    - name: Run ABBH Scan
+      run: |
+        python main.py hunt ${{ secrets.STAGING_URL }} --report-formats json --fail-on-severity High
+      env:
+        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+    - name: Upload results
+      uses: actions/upload-artifact@v2
+      with:
+        name: abbh-scan-results
+        path: output/
+```
+
+## SIEM and Alerting Integration
+
+### Distributed Coordination System
+
+ABBH includes a distributed coordination system that enables scaling security testing across multiple nodes. This system allows for:
+
+- **Task Distribution**: Distributing security testing tasks across multiple worker nodes to increase throughput
+- **Node Management**: Registering, monitoring, and managing worker nodes in a distributed environment
+- **Load Balancing**: Automatically balancing the workload across available nodes based on their capabilities
+- **Result Aggregation**: Collecting and aggregating results from all distributed nodes
+- **Fault Tolerance**: Handling node failures and reassigning tasks to ensure continuous operation
+
+The distributed coordination system uses Redis as a message broker and includes features like heartbeat monitoring, task prioritization, and result correlation.
+
+### Configuration for Distributed Operation
+
+To enable distributed operation, configure the coordination settings in your configuration file:
+
+```yaml
+coordination:
+  enabled: true
+  redis_url: "redis://localhost:6379/0"
+  max_concurrent_agents: 10
+  heartbeat_interval: 30
+```
+
+Worker nodes can be registered with the coordinator to participate in distributed testing operations.
+
+You can integrate ABBH's findings with your Security Information and Event Management (SIEM) system for centralized monitoring and alerting.
+
+-   **Webhook System**: ABBH includes a webhook system that can send real-time notifications for critical events, such as the discovery of a new vulnerability. You can configure it to send a POST request with the finding details to a URL provided by your SIEM or alerting tool (e.g., Splunk, Slack, PagerDuty).
+-   **Log Parsing**: Configure your log forwarder (e.g., Filebeat, Splunk Universal Forwarder) to monitor the `findings.jsonl` file. New findings can then be ingested directly into your SIEM, where you can create custom dashboards and alerts.# Testing and Benchmarking
+
+To ensure the reliability, accuracy, and performance of ABBH, the project includes a comprehensive suite of unit tests, integration tests, and performance benchmarks.
+
+## Unit and Integration Testing
+
+The test suite is located in the `tests/` directory and uses the `pytest` framework.
+
+### Running the Tests
+
+To run the full test suite, use the following command from the root of the project:
+
+```bash
+pytest
+```
+
+### Test Categories
+
+-   **`tests/unit/`**: These tests focus on individual components in isolation. For example, a unit test might verify that a specific payload generation function produces the correct output for a given input, without making any network requests.
+
+-   **`tests/integration/`**: These tests verify that different components of the system work correctly together. For example, an integration test might run a miniature scan against a local test server to ensure that the crawler, the LLM, and the SQLi agent can collaborate to find a vulnerability.
+
+-   **`tests/enhanced/`**: This directory contains tests for the most advanced features, such as the neural fuzzing engine, the dynamic collaboration model, and the advanced agent behaviors.
+
+### Key Integration Tests
+
+-   **`test_comprehensive_integration.py`**: Runs an end-to-end test of the entire "Unified Hunter" workflow against a vulnerable test application.
+-   **`test_ml_fuzzing_complete_workflow.py`**: Specifically tests the integration of the ML-enhanced fuzzing components, ensuring the ML models are loaded and used correctly.
+-   **`test_crawler_standalone.py`**: Tests the intelligent crawler's ability to handle complex, modern web applications.
+
+## Performance Benchmarking
+
+Performance is critical for a security scanning tool. The ABBH project includes a benchmarking suite to track and improve the system's speed and efficiency.
+
+### Running the Benchmarks
+
+The benchmarking suite can be run using the `run-benchmark` CLI command.
+
+```bash
+python main.py run-benchmark [--suite <suite_name>]
+```
+
+### Benchmark Suites
+
+-   **`web_security`**: This is the primary suite. It runs ABBH against a set of well-known vulnerable web applications (like DVWA and Juice Shop) and measures:
+    -   **Time to find first vulnerability**: How quickly the system can identify the first critical issue.
+    -   **Total vulnerabilities found**: The percentage of known vulnerabilities that the system successfully identifies.
+    -   **False positive rate**: The number of non-existent vulnerabilities that are incorrectly reported.
+    -   **Requests per second**: The overall throughput of the scanner.
+
+-   **`ml_performance`**: This suite specifically benchmarks the performance of the machine learning components. It measures:
+    -   **Payload generation speed**: How many unique payloads the LSTM-GAN can generate per second.
+    -   **Fuzzing throughput**: The number of fuzzing iterations per second the DRL engine can achieve.
+
+-   **`crawler_performance`**: This suite measures the performance of the intelligent crawler on a set of complex, JavaScript-heavy websites. It tracks:
+    -   **Pages crawled per minute**.
+    -   **Memory usage over time**.
+
+### Reviewing Benchmark Results
+
+The results of each benchmark run are saved as a JSON file in the `output/benchmark_results/` directory. These results can be tracked over time to identify performance regressions or to validate the impact of new optimizations.
+
+By maintaining a rigorous testing and benchmarking culture, the ABBH project ensures that it is not only powerful and intelligent but also stable, reliable, and efficient.# Use Case Examples
+
+This section provides practical, real-world examples of how to use ABBH to tackle different security testing scenarios.
+
+## Use Case 1: Comprehensive Black-Box Test of a Web Application
+
+This is the most common use case. You have the URL of a web application and want to perform a comprehensive, automated security assessment.
+
+**Goal**: Find as many vulnerabilities as possible in `http://testphp.vulnweb.com/`.
+
+**Command**:
+```bash
+python main.py hunt http://testphp.vulnweb.com/ --parallel-agents 3 --report-formats html,json
+```
+
+**Workflow**:
+1.  **Reconnaissance**: The `IntelligentCrawlerAgent` will map the entire application, and the `AttackSurfaceMapperAgent` will identify its technologies (PHP, MySQL, Apache).
+2.  **Hypothesis**: The Central Reasoning Engine will analyze the attack surface and form hypotheses. It will notice parameters like `cat`, `id`, and `artist` and prioritize testing for SQL Injection. It will see the `search.php` and `guestbook.php` pages and prioritize testing for XSS.
+3.  **Testing**: The Pipeline Orchestrator will dispatch the `SQLiAgent` and `XSSAgent` to test the prioritized targets. The `NeuralFuzzerAgent` may be used to fuzz file upload functionalities or other complex inputs.
+4.  **Reporting**: Once the scan is complete, a detailed HTML report will be generated in `output/reports/`, and the raw findings will be available in `output/findings.jsonl`.
+
+## Use Case 2: Aggressive, Authenticated Scan of a Staging Environment
+
+You are a developer and want to run a fast, aggressive scan against your application in a staging environment before a production release. You have authentication credentials.
+
+**Goal**: Quickly find critical vulnerabilities in a trusted, non-production environment.
+
+**Configuration (`configs/staging_scan.yaml`)**:
+```yaml
+# configs/staging_scan.yaml
+scanner:
+  # Provide authentication cookies
+  auth_cookies:
+    - name: "session_id"
+      value: "a1b2c3d4e5f6g7h8"
+      domain: "staging.myapp.com"
+
+agents:
+  parallel_agents: 5 # Use more agents for a faster scan
+```
+
+**Command**:
+```bash
+python main.py hunt https://staging.myapp.com/ --config staging_scan --aggressive-mode --force-allow-all
+```
+
+**Workflow**:
+1.  **Authenticated Crawl**: The crawler will use the provided session cookie to access parts of the application that are only available to logged-in users.
+2.  **Aggressive Testing**:
+    -   `--aggressive-mode`: The agents will use a more intrusive set of payloads.
+    -   `--force-allow-all`: The LLM will not hold back from testing potentially destructive functions, such as "delete account" or "reset password", since this is a safe staging environment.
+3.  **Fast Feedback**: With 5 parallel agents, the scan will complete much faster, providing rapid feedback to the development team.
+
+## Use Case 3: Targeted API Security Testing
+
+You want to focus specifically on the security of your new RESTful API.
+
+**Goal**: Find vulnerabilities in the API located at `https://api.myapp.com/v2/`.
+
+**Configuration (`configs/api_test.yaml`)**:
+```yaml
+# configs/api_test.yaml
+scanner:
+  # Tell the crawler to focus only on paths under /v2/
+  allowed_paths:
+    - "/v2/"
+  # Provide an API key for authentication
+  auth_headers:
+    - name: "X-API-Key"
+      value: "supersecretapikey"
+
+# Focus on API-specific agents
+enabled_agents:
+  - "APISecurityTesterAgent"
+  - "AuthBypassAgent"
+  - "SQLiAgent"
+```
+
+**Command**:
+```bash
+python main.py hunt https://api.myapp.com/v2/ --config api_test
+```
+
+**Workflow**:
+1.  **Focused Reconnaissance**: The crawler will ignore any frontend pages and focus exclusively on discovering endpoints under the `/v2/` path.
+2.  **API-Specific Testing**: The `APISecurityTesterAgent` will be activated. This specialized agent knows how to test for common API vulnerabilities like mass assignment, broken object-level authorization, and excessive data exposure.
+3.  **Authentication and Authorization Testing**: The `AuthBypassAgent` will work to ensure that one user cannot access or modify the data of another user by manipulating IDs in the API requests (testing for IDOR).
+
+## Use Case 4: CI/CD Pipeline Integration
+
+You want to automatically run a security scan every time a developer pushes code to the `develop` branch.
+
+**Goal**: Fail the CI/CD build if any "Critical" vulnerabilities are found.
+
+**CI/CD Script (e.g., in `.gitlab-ci.yml`)**:
+```yaml
+security_test:
+  stage: test
+  script:
+    - |
+      # Run the scan, and fail the job if any Critical vulns are found
+      python main.py hunt $STAGING_URL --fail-on-severity Critical --report-formats json
+  artifacts:
+    paths:
+      - output/
+```
+
+**Workflow**:
+1.  **Automated Scan**: After the code is built and deployed to a staging environment, the CI/CD runner executes the ABBH command.
+2.  **Build Failure**: The `--fail-on-severity Critical` flag tells the CLI to exit with a non-zero status code if any vulnerabilities marked as "Critical" are discovered. This automatically fails the pipeline job.
+3.  **Review Results**: The developer is notified of the failed build. They can then download the artifacts (the `output/` directory) to review the `findings.jsonl` file and understand the vulnerability that caused the failure.# Contributing to ABBH
+
+We welcome contributions from the community to help make ABBH an even more powerful and effective security tool. Whether you're a developer, a security researcher, or a documentation enthusiast, there are many ways to contribute.
+
+## Ways to Contribute
+
+-   **Reporting Bugs**: If you find a bug in the tool, please open an issue on our GitHub repository. Provide as much detail as possible, including the steps to reproduce the bug, the expected behavior, and the actual behavior.
+-   **Suggesting Enhancements**: If you have an idea for a new feature or an improvement to an existing one, please open an issue to discuss it.
+-   **Writing Code**: You can contribute by writing code to fix bugs, add new features, or create new agents.
+-   **Improving Documentation**: If you find that the documentation is unclear, incomplete, or incorrect, you can submit a pull request to improve it.
+-   **Submitting Test Cases**: If you have a web application or a code snippet that demonstrates a vulnerability that ABBH currently misses, you can contribute it as a new test case for our benchmark suite.
+
+## Development Setup
+
+To get started with developing for ABBH, you'll need to set up a development environment.
+
+1.  **Fork and Clone the Repository**:
+    ```bash
+    git clone <your-fork-url>
+    cd burp-auto
+    ```
+
+2.  **Install Development Dependencies**:
+    -   In addition to the standard dependencies, you'll need to install the development-specific packages, which include tools like `pytest` for testing and `black` for code formatting.
+    ```bash
+    pip install -r requirements-dev.txt
+    ```
+
+3.  **Install Pre-Commit Hooks**:
+    -   We use pre-commit hooks to automatically format code and run basic checks before you commit your code. This helps maintain a consistent code style across the project.
+    ```bash
+    pre-commit install
+    ```
+
+## Submitting a Pull Request
+
+Once you have made your changes, you can submit them as a pull request.
+
+1.  **Create a New Branch**:
+    -   Create a new branch for your feature or bug fix. Use a descriptive name.
+    ```bash
+    git checkout -b feature/my-new-agent
+    ```
+
+2.  **Make Your Changes**:
+    -   Write your code and any accompanying tests.
+    -   Ensure that all existing tests still pass by running `pytest`.
+    -   Make sure your code is formatted correctly (the pre-commit hooks should handle this automatically).
+
+3.  **Push Your Changes and Open a Pull Request**:
+    -   Push your branch to your forked repository.
+    ```bash
+    git push origin feature/my-new-agent
+    ```
+    -   Go to the original ABBH repository on GitHub and open a pull request. Provide a clear title and a detailed description of the changes you have made.
+
+## Coding Style and Conventions
+
+-   **Code Formatting**: We use `black` for code formatting and `isort` for sorting imports. The pre-commit hooks will enforce this automatically.
+-   **Type Hinting**: All new code should include type hints. We use `mypy` to check for type correctness.
+-   **Testing**: All new features should be accompanied by unit or integration tests that verify their correctness. All bug fixes should include a test that demonstrates the bug and proves that the fix works.
+-   **Documentation**: If you are adding a new feature, be sure to update the relevant documentation in the `docs/` directory.
+
+Thank you for your interest in contributing to ABBH!# License
+
+The ABBH project is licensed under the MIT License.
+
+## MIT License
+
+Copyright (c) 2024
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.# Code of Conduct
+
+## Our Pledge
+
+In the interest of fostering an open and welcoming environment, we as
+contributors and maintainers pledge to making participation in our project and
+our community a harassment-free experience for everyone, regardless of age, body
+size, disability, ethnicity, gender identity and expression, level of experience,
+nationality, personal appearance, race, religion, or sexual identity and
+orientation.
+
+## Our Standards
+
+Examples of behavior that contributes to creating a positive environment
+include:
+
+*   Using welcoming and inclusive language
+*   Being respectful of differing viewpoints and experiences
+*   Gracefully accepting constructive criticism
+*   Focusing on what is best for the community
+*   Showing empathy towards other community members
+
+Examples of unacceptable behavior by participants include:
+
+*   The use of sexualized language or imagery and unwelcome sexual attention or
+    advances
+*   Trolling, insulting/derogatory comments, and personal or political attacks
+*   Public or private harassment
+*   Publishing others' private information, such as a physical or electronic
+    address, without explicit permission
+*   Other conduct which could reasonably be considered inappropriate in a
+    professional setting
+
+## Our Responsibilities
+
+Project maintainers are responsible for clarifying the standards of acceptable
+behavior and are expected to take appropriate and fair corrective action in
+response to any instances of unacceptable behavior.
+
+Project maintainers have the right and responsibility to remove, edit, or
+reject comments, commits, code, wiki edits, issues, and other contributions
+that are not aligned to this Code of Conduct, or to ban temporarily or
+permanently any contributor for other behaviors that they deem inappropriate,
+threatening, offensive, or harmful.
+
+## Scope
+
+This Code of Conduct applies both within project spaces and in public spaces
+when an individual is representing the project or its community. Examples of
+representing a project or community include using an official project e-mail
+address, posting via an official social media account, or acting as an appointed
+representative at an online or offline event. Representation of a project may be
+further defined and clarified by project maintainers.
+
+## Enforcement
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported by contacting the project team. All
+complaints will be reviewed and investigated and will result in a response that
+is deemed necessary and appropriate to the circumstances. The project team is
+obligated to maintain confidentiality with regard to the reporter of an incident.
+Further details of specific enforcement policies may be posted separately.
+
+Project maintainers who do not follow or enforce the Code of Conduct in good
+faith may face temporary or permanent repercussions as determined by other
+members of the project's leadership.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4,
+available at [http://contributor-covenant.org/version/1/4][version]
+
+[homepage]: http://contributor-covenant.org
+[version]: http://contributor-covenant.org/version/1/4/# API Reference
+
+In addition to the CLI, ABBH exposes a programmatic API that allows you to integrate its capabilities directly into your own Python applications. This API provides fine-grained control over the scanning and analysis process.
+
+The primary entry point for the API is the `IntegratedBurpAuto` class.
+
+## The `IntegratedBurpAuto` Class
+
+This class provides a unified interface to the entire ABBH system.
+
+**Location**: `abbh.integration.unified_integration.IntegratedBurpAuto`
+
+### `__init__(self, config_file='default.yaml')`
+
+-   **Description**: Initializes the ABBH system.
+-   **Parameters**:
+    -   `config_file` (str): The name of the configuration file to load from the `configs/` directory.
+-   **Example**:
+    ```python
+    from abbh.integration.unified_integration import IntegratedBurpAuto
+
+    # Initialize with default configuration
+    abbh_system = IntegratedBurpAuto()
+
+    # Initialize with a custom configuration
+    abbh_system_custom = IntegratedBurpAuto(config_file='stealthy_scan.yaml')
+    ```
+
+### `async run_scan(self, target_url: str) -> dict`
+
+-   **Description**: Runs a full, comprehensive security scan on a given target URL. This method orchestrates the entire "Unified Hunter" workflow, from reconnaissance to reporting.
+-   **Parameters**:
+    -   `target_url` (str): The root URL of the target to scan.
+-   **Returns**: A dictionary containing the scan results, including a summary and a list of all findings.
+-   **Example**:
+    ```python
+    import asyncio
+
+    async def main():
+        abbh_system = IntegratedBurpAuto()
+        target = "http://testphp.vulnweb.com/"
+        results = await abbh_system.run_scan(target)
+
+        print(f"Scan Summary: {results['summary']}")
+        for finding in results['findings']:
+            print(f"- {finding['vulnerability_name']} at {finding['location']}")
+
+    asyncio.run(main())
+    ```
+
+### `async run_recon(self, target_url: str) -> dict`
+
+-   **Description**: Runs only the reconnaissance phase of the scan. This is useful if you only want to map the attack surface of an application without performing active testing.
+-   **Parameters**:
+    -   `target_url` (str): The root URL of the target.
+-   **Returns**: A dictionary representing the discovered attack surface (the Knowledge Graph).
+-   **Example**:
+    ```python
+    async def main():
+        abbh_system = IntegratedBurpAuto()
+        target = "http://testphp.vulnweb.com/"
+        attack_surface = await abbh_system.run_recon(target)
+
+        print(f"Discovered {len(attack_surface['endpoints'])} endpoints.")
+
+    asyncio.run(main())
+    ```
+
+### `async run_targeted_test(self, target_url: str, agent_name: str) -> list`
+
+-   **Description**: Runs a single, specific testing agent against a target. This provides granular control for testing a particular vulnerability class.
+-   **Parameters**:
+    -   `target_url` (str): The specific URL or endpoint to test.
+    -   `agent_name` (str): The name of the agent to run (e.g., "SQLiAgent", "XSSAgent").
+-   **Returns**: A list of `Finding` objects discovered by the agent.
+-   **Example**:
+    ```python
+    async def main():
+        abbh_system = IntegratedBurpAuto()
+        # Test only for SQL injection on a specific URL
+        target_endpoint = "http://testphp.vulnweb.com/listproducts.php?cat=1"
+        findings = await abbh_system.run_targeted_test(target_endpoint, "SQLiAgent")
+
+        if findings:
+            print(f"Found {len(findings)} SQLi vulnerabilities.")
+        else:
+            print("No SQLi vulnerabilities found.")
+
+    asyncio.run(main())
+    ```
+
+## The `Finding` Data Class
+
+When you interact with the API, vulnerabilities are represented as `Finding` objects.
+
+**Location**: `abbh.agents.base.Finding`
+
+### Attributes:
+-   `vulnerability_name` (str): The name of the vulnerability.
+-   `description` (str): A detailed description of the issue.
+-   `location` (str): The URL or endpoint where the vulnerability was found.
+-   `severity` (str): The severity level (e.g., "Critical", "High", "Medium", "Low").
+-   `evidence` (str): The evidence supporting the finding (e.g., HTTP response).
+-   `reproduction_steps` (str, optional): Steps to manually reproduce the issue.
+-   `screenshot_path` (str, optional): The path to a screenshot of the exploit.
+
+## Advanced API Classes and Methods
+
+### AdvancedEvidenceCollector
+
+The `AdvancedEvidenceCollector` class provides enhanced evidence collection capabilities:
+
+**Location**: `abbh.evidence.advanced_evidence_collector.AdvancedEvidenceCollector`
+
+- `collect_evidence(self, attack_vector: AttackVector, metadata: Optional[Dict[str, Any]] = None) -> str`
+  - **Description**: Collects evidence for an attack vector with enhanced metadata and correlation.
+  - **Parameters**:
+    - `attack_vector`: The AttackVector object to collect evidence for
+    - `metadata`: Additional metadata to store with the evidence
+  - **Returns**: The ID of the collected evidence
+
+- `batch_collect_evidence(self, attack_vectors: List[AttackVector], metadata: Optional[Dict[str, Any]] = None) -> List[str]`
+  - **Description**: Collects evidence for multiple attack vectors in a batch.
+
+- `get_evidence_summary(self) -> Dict[str, Any]`
+  - **Description**: Gets a summary of collected evidence.
+
+### CentralizedReasoningEngine
+
+The `CentralizedReasoningEngine` class provides the core reasoning capabilities:
+
+**Location**: `abbh.ai_bug_hunter.centralized_reasoning_engine.CentralizedReasoningEngine`
+
+- `analyze_context(self, context: ReasoningContext) -> Dict[str, Any]`
+  - **Description**: Analyzes all incoming data to build a comprehensive understanding of the target.
+
+- `plan_attack_strategy(self, context: ReasoningContext) -> List[Dict[str, Any]]`
+  - **Description**: Dynamically plans the attack strategy based on understanding of the target.
+
+- `adapt_strategy_based_on_results(self, previous_results: List[Dict[str, Any]], current_context: ReasoningContext) -> Dict[str, Any]`
+  - **Description**: Adapts the attack strategy based on results from previous attempts.
+
+- `prioritize_hypotheses(self, hypotheses: List[LegacyVulnerabilityHypothesis], context: ReasoningContext) -> List[LegacyVulnerabilityHypothesis]`
+  - **Description**: Uses LLM to prioritize hypotheses based on context and past results.
+
+- `generate_learning_insights(self, all_data: Dict[str, Any]) -> Dict[str, Any]`
+  - **Description**: Generates insights from all collected data for adaptive learning.
+
+### Distributed Coordinator
+
+The `DistributedCoordinator` class enables distributed scanning operations:
+
+**Location**: `abbh.coordination.distributed_coordinator.DistributedCoordinator`
+
+- `register_node(self, node_id: str, capabilities: Dict[str, Any])`
+  - **Description**: Registers a worker node with the coordinator.
+
+- `submit_task(self, task_type: str, data: Dict[str, Any], priority: int = 0) -> str`
+  - **Description**: Submits a new task for distribution.
+
+- `distribute_tasks(self, tasks: List[Dict[str, Any]]) -> Dict[str, Any]`
+  - **Description**: Distributes tasks across registered nodes.
+
+- `get_status(self) -> Dict[str, Any]`
+  - **Description**: Gets the coordinator status including active nodes and pending tasks.
+-   `screenshot_path` (str, optional): The path to a screenshot of the exploit.# Troubleshooting
+
+This guide provides solutions to common problems you might encounter while using ABBH.
+
+## Installation Issues
+
+**Problem: `pip install` fails with errors related to a specific package.**
+
+-   **Solution 1: Update `pip` and `setuptools`**. Outdated versions can cause issues with dependency resolution.
+    ```bash
+    pip install --upgrade pip setuptools
+    ```
+-   **Solution 2: Missing System Dependencies**. Some Python packages rely on system-level libraries. Check the error message for clues (e.g., `libxml2-dev`, `python3-dev`). On Debian/Ubuntu, you can install them with `sudo apt-get install <package-name>`.
+-   **Solution 3: Use a Virtual Environment**. To avoid conflicts with system-wide packages, always install ABBH inside a Python virtual environment.
+
+**Problem: `playwright install` fails.**
+
+-   **Solution**: This command downloads browser binaries. A failure is often due to network issues or firewalls. Try running it again. If it persists, you may need to configure a proxy for Playwright.
+
+## Running Scans
+
+**Problem: The scan fails immediately with an error about the Gemini API key.**
+
+-   **Solution**:
+    1.  Ensure you have a valid Gemini API key.
+    2.  Make sure you have created a `.env` file in the root of the project (`cp .env.example .env`).
+    3.  Verify that your API key is correctly entered in the `.env` file under the `GEMINI_API_KEY` variable.
+
+**Problem: The crawler doesn't find any pages or only finds the homepage.**
+
+-   **Solution 1: Modern JavaScript Application**. The target may be a Single-Page Application (SPA) that loads content dynamically. Ensure the headless browser is enabled in your configuration so that JavaScript is rendered.
+-   **Solution 2: Authentication Required**. The rest of the site may require authentication. Provide session cookies or tokens in your configuration file to allow the crawler to perform an authenticated scan.
+-   **Solution 3: Aggressive Rate Limiting**. The target server might be rate-limiting or blocking your IP address. Try using a "stealthy" configuration with a lower request rate (`scanner.rate_limit`).
+
+**Problem: The scan is very slow.**
+
+-   **Solution 1: Increase Parallel Agents**. If your machine has sufficient resources, you can increase the number of parallel agents using the `--parallel-agents` flag.
+    ```bash
+    python main.py hunt <target> --parallel-agents 4
+    ```
+-   **Solution 2: Network Latency**. The slowness may be due to a high-latency connection to the target server. There is little that can be done in this case, but focusing the scan on specific paths can help reduce the overall time.
+-   **Solution 3: Underpowered Machine**. The AI and ML features of ABBH can be resource-intensive. Running on a machine with more CPU cores and RAM will significantly improve performance.
+
+**Problem: The scan crashes with an `OutOfMemoryError`.**
+
+-   **Solution**: This can happen when scanning very large websites.
+    1.  **Reduce `max_pages`**: Limit the number of pages the crawler will explore in your configuration file.
+    2.  **Run on a machine with more RAM**.
+    3.  **Disable in-memory database**: If you are not using the `--no-db` flag, the Knowledge Graph is stored in a database on disk, which uses less RAM than the in-memory alternative.
+
+## Interpreting Results
+
+**Problem: A vulnerability was reported, but I think it's a false positive.**
+
+-   **Solution**:
+    1.  **Review the Evidence**: Carefully examine the HTTP request and response in the finding's evidence.
+    2.  **Attempt Manual Reproduction**: Follow the reproduction steps provided in the report to see if you can trigger the vulnerability manually.
+    3.  **Report the Issue**: If you are confident it is a false positive, please open an issue on our GitHub repository, providing the details of the finding. This helps us improve the accuracy of our detection agents.
+
+**Problem: I know a vulnerability exists, but ABBH didn't find it.** (A false negative)
+
+-   **Solution**:
+    1.  **Check Scan Configuration**: Was the scan comprehensive enough? Did the crawler reach the part of the application where the vulnerability exists? Was an authenticated scan required?
+    2.  **Review Agent Configuration**: Is the agent responsible for that vulnerability class enabled?
+    3.  **Contribute a Test Case**: This is the most valuable outcome. If you can, contribute a test case to our benchmark suite that demonstrates the missed vulnerability. This allows us to improve the tool and ensure it is found in the future.# Frequently Asked Questions (FAQ)
+
+**Q: Is ABBH a replacement for manual penetration testing?**
+
+**A:** No. ABBH is a powerful tool designed to automate many of the repetitive and time-consuming tasks involved in security testing. It acts as a force multiplier for security professionals, allowing them to focus their expertise on more complex vulnerabilities that require human creativity, such as business logic flaws. It should be used to complement, not replace, manual testing.
+
+---
+
+**Q: Is it safe to run ABBH against my production website?**
+
+**A:** **It is strongly recommended that you do not run ABBH against a production environment** without explicit, written permission and careful consideration. While the tool has safety heuristics, automated security scanning can sometimes cause unintended side effects, such as submitting a large number of forms or, in aggressive modes, potentially modifying or deleting data. Always test against a dedicated staging or testing environment that is a close mirror of production.
+
+---
+
+**Q: How is ABBH different from other open-source scanners like ZAP or Burp Suite Community?**
+
+**A:** ABBH's key differentiator is its deep integration of Artificial Intelligence and Machine Learning.
+-   **Strategic Reasoning**: While traditional scanners follow a more rigid, pre-defined set of rules, ABBH uses an LLM to form and test hypotheses, mimicking the workflow of a human researcher.
+-   **Intelligent Fuzzing**: Its Neural Fuzzing capabilities allow it to generate novel, intelligent payloads, rather than relying on static payload lists.
+-   **Autonomous Operation**: The goal of ABBH is to be a fully autonomous "hunter," capable of managing the entire testing process with minimal human intervention.
+
+---
+
+**Q: Do I need a powerful computer to run ABBH?**
+
+**A:** For basic scans, a standard laptop is sufficient. However, the AI and ML features, particularly the Neural Fuzzing and the LLM interactions, can be resource-intensive. For best performance, especially when scanning large applications or using many parallel agents, a machine with a modern multi-core CPU and at least 16GB of RAM is recommended.
+
+---
+
+**Q: Does ABBH support GPU acceleration?**
+
+**A:** Yes, the machine learning components (specifically the training of fuzzing models) can be configured to leverage NVIDIA GPUs for significant performance improvements. However, running a standard scan does not require a GPU.
+
+---
+
+**Q: How does the tool handle authentication?**
+
+**A:** ABBH can perform authenticated scans. You can provide authentication credentials (such as session cookies, bearer tokens, or API keys) in a custom configuration file. The crawler and all testing agents will then use these credentials for their requests, allowing them to test protected areas of the application.
+
+---
+
+**Q: Can I create my own testing agents?**
+
+**A:** Yes. The framework is designed to be extensible. You can create your own custom agents in Python to test for specific vulnerabilities or to implement unique testing logic. See the [Extensibility and Integration](12_extensibility_and_integration.md) guide for more details.
+
+---
+
+**Q: What is the "Unified Hunter" philosophy?**
+
+**A:** The "Unified Hunter" is the core design philosophy of ABBH. It refers to a single, cohesive workflow that intelligently orchestrates all phases of bug hunting, from reconnaissance to reporting. This contrasts with older models where different testing phases were run as separate, disjointed tasks. In the Unified Hunter model, insights from one phase (like reconnaissance) are seamlessly used to inform the next phase (like testing), creating a powerful feedback loop.# Glossary
+
+-   **ABBH (AI Bug Bounty Hunter)**: The name of the project. A next-generation, AI-powered web application security testing framework.
+
+-   **Agent (Autonomous Agent)**: A specialized, semi-autonomous component designed to perform a specific task within the security testing workflow (e.g., `SQLiAgent`, `IntelligentCrawlerAgent`).
+
+-   **Attack Surface**: The complete set of points (endpoints, parameters, services) where an unauthorized user can try to enter data to or extract data from an environment.
+
+-   **Central Reasoning Engine**: The "brain" of the system, powered by a Large Language Model (LLM), responsible for high-level strategy, hypothesis generation, and decision-making.
+
+-   **Constraint Solving**: A technique used by the FANDANGO fuzzer to generate inputs that satisfy specific semantic conditions, not just syntactic rules.
+
+-   **DRL (Deep Reinforcement Learning)**: A type of machine learning used in the fuzzing engine where an agent learns to perform actions (generate fuzzing inputs) in an environment to maximize a cumulative reward (finding interesting code paths).
+
+-   **FANDANGO**: The integrated, grammar-based fuzzing engine used by ABBH to generate sophisticated and valid test cases.
+
+-   **Finding**: A potential vulnerability discovered by the system.
+
+-   **Fitness Function**: In the context of evolutionary fuzzing, a function that evaluates how "good" a given input is at achieving a goal, such as triggering new code coverage or causing a slow response.
+
+-   **Fuzzing (Fuzz Testing)**: An automated software testing technique that involves providing invalid, unexpected, or random data as inputs to a computer program.
+
+-   **GAN (Generative Adversarial Network)**: A class of machine learning frameworks used by the payload generator, where two neural networks (the "generator" and the "discriminator") contest with each other to produce new, synthetic data.
+
+-   **Grammar-Based Fuzzing**: An advanced fuzzing technique that uses a formal grammar of the target's input language to generate test cases that are syntactically correct.
+
+-   **Hypothesis**: An educated guess about a potential vulnerability, formed by the Central Reasoning Engine based on reconnaissance data.
+
+-   **IDOR (Insecure Direct Object Reference)**: A type of access control vulnerability where an application uses user-supplied input to access objects directly.
+
+-   **Knowledge Graph**: A dynamic, real-time database that stores the system's understanding of the target application, including its endpoints, technologies, and their relationships.
+
+-   **LLM (Large Language Model)**: A large, general-purpose language model, such as Google's Gemini, that can be adapted for a wide variety of tasks. It powers the Central Reasoning Engine.
+
+-   **LSTM (Long Short-Term Memory)**: A type of recurrent neural network (RNN) architecture used in the GAN-based payload generator, well-suited to learning from sequences of data.
+
+-   **Neural Fuzzing**: The application of neural networks and other machine learning techniques to improve the efficiency and effectiveness of fuzz testing.
+
+-   **Pipeline Orchestrator**: The component that manages the end-to-end security testing workflow, translating high-level strategies from the Central Reasoning Engine into concrete steps for the agents.
+
+-   **Unified Hunter**: The core design philosophy of ABBH, referring to a single, cohesive workflow that intelligently orchestrates all phases of bug hunting, creating a powerful feedback loop between reconnaissance, testing, and analysis.
+
+-   **XSS (Cross-Site Scripting)**: A type of security vulnerability typically found in web applications, which enables attackers to inject client-side scripts into web pages viewed by other users.# Contact and Support
+
+## Getting Help
+
+If you are having trouble with ABBH, the best place to start is the [Troubleshooting](19_troubleshooting.md) guide and the [FAQ](20_faq.md).
+
+If you can't find a solution there, please **open an issue** on our GitHub repository. This is the preferred method for getting support as it allows the community and the maintainers to track the problem and contribute to a solution.
+
+When opening an issue, please provide as much detail as possible, including:
+-   The version of ABBH you are using.
+-   Your operating system and Python version.
+-   The exact command you ran.
+-   The full output from the console, including any error messages.
+-   The relevant sections of your configuration file.
+
+## Reporting Security Vulnerabilities
+
+If you believe you have found a security vulnerability **in the ABBH tool itself** (not in a target you were scanning), please do not open a public GitHub issue.
+
+Instead, please send an email to `security@abbh-project.com` with the details of the vulnerability. We will investigate the issue promptly and work with you to ensure it is resolved responsibly.
+

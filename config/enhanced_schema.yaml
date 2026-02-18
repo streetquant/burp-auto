@@ -1,0 +1,231 @@
+# Enhanced configuration schema for Burp-Auto (Phase 0 toggles and defaults)
+
+target:
+  scope:
+    included: []
+    excluded: []
+
+policy:
+  # Global LLM gating controls
+  llm_gate: true
+  llm_payload_override_only: true
+  allow_scanners_default: false
+  allow_injection_default: false
+  gating:
+    # mode: force_allow | strict
+    mode: force_allow
+  # Optional per-tool overrides
+  force_allow_all: false  # When gating.mode=force_allow, this is effectively true
+  force_allow_tools: []
+  evidence_filter:
+    max_interactions: 120
+    max_findings: 120
+    max_signals: 200
+    max_minutes: 240
+    path_prefixes: []
+
+orchestrator:
+  max_steps: 12
+  resume: true
+  plan_replay: true
+
+xbow:
+  enabled: false  # Enable XBOW mode for maximum bug discovery
+  max_parallel: 2  # Conservative parallelism for local execution
+  isolation:
+    enabled: true  # Enable subprocess isolation for risky tools
+
+output:
+  directory: ./output
+  report_format: hackerone
+
+agents:
+  enabled:
+    - coordinator
+    - tactical_sqli
+    - tactical_xss
+    - validation
+
+  hierarchical:
+    enabled: true
+    components:
+      coordinator: true
+      tactical: true
+      validation: true
+    coordinator:
+      max_tactical_agents: 5
+      resource_allocation_strategy: adaptive
+      learning_enabled: true
+
+    tactical:
+      isolation_level: process  # process, thread, or shared
+      timeout_seconds: 300
+      retry_attempts: 3
+
+    validation:
+      consensus_threshold: 0.7
+      validators:
+        - static_analysis
+        - dynamic_behavior
+        - contextual_relevance
+        - exploitability
+        - business_impact
+
+validation:
+  multi_layer:
+    enabled: true
+    consensus_threshold: 0.7
+    proof_of_concept: true
+    false_positive_elimination: true
+
+  validators:
+    static_analysis:
+      weight: 0.2
+      timeout: 30
+
+    dynamic_behavior:
+      weight: 0.3
+      baseline_comparison: true
+
+    contextual_relevance:
+      weight: 0.2
+      business_logic_aware: true
+
+    exploitability:
+      weight: 0.2
+      safe_poc_only: true
+
+    business_impact:
+      weight: 0.1
+      context_specific: true
+
+resource_management:
+  adaptive:
+    enabled: true
+    early_stopping: true
+
+  thresholds:
+    max_requests: 1000
+    max_time_seconds: 3600
+    max_cost_dollars: 5.0
+
+  efficiency_tracking:
+    enabled: true
+    minimum_efficiency: 0.1
+
+  local_optimization:
+    max_parallel_requests: 2
+    respect_rate_limits: true
+    stealth_mode: true
+
+rate_limiting:
+  intelligent:
+    enabled: true
+    base_delay: 1.0
+    min_delay: 0.5
+    max_delay: 30.0
+
+  adaptation:
+    error_rate_threshold: 0.1
+    response_time_factor: 2.0
+    backoff_multiplier: 2.0
+
+  patterns:
+    jitter_enabled: true
+    human_like_variance: 0.3
+    thinking_time_probability: 0.1
+
+performance:
+  timeout_settings:
+    request: 30
+  max_concurrent: 3
+  enable_gc: true
+
+learning:
+  rag:
+    corpus_path: ["research/autopench.pdf", "data/cves.jsonl"]
+    enabled: false
+  enhanced_als:
+    enabled: true
+    storage_path: ./data/learning
+   
+  pattern_tracking:
+    enabled: true
+    similarity_threshold: 0.7
+
+  effectiveness_matrix:
+    update_frequency: after_assessment
+    context_dimensions:
+      - technology_stack
+      - application_type
+      - authentication_type
+      - business_domain
+
+analyzers:
+  ml_anomaly:
+    enabled: false
+  malware:
+    enabled: false
+    rf_estimators: 100
+    cnn_layers: [32, 16]
+
+gemini:
+  model: gemini-1.5-pro  # Override to gemini-2.5-flash in your local config if available
+  seed: null  # Fixed seed for reproducibility (int) or null for random
+  enhanced_client:
+    enabled: false  # Phase 6 will add an enhanced client
+    model: gemini-pro
+    temperature_strategic: 0.7
+    temperature_payload: 0.8
+    temperature_analysis: 0.3
+    temperature_validation: 0.2
+
+monitoring:
+  realtime:
+    enabled: true  # When true, EvidenceStore will enable event streaming
+    host: 127.0.0.1
+    port: 8765
+    event_streaming: true
+    progress_tracking: true
+
+  dashboard:
+    enabled: false  # Streamlit or similar can be added later
+    port: 8501
+
+  metrics:
+    resource_usage: true
+    finding_rates: true
+    tool_effectiveness: true
+
+reporting:
+  enhanced:
+    executive_summary: true
+    detailed_findings: true
+    proof_of_concepts: true
+    remediation_plans: true
+
+  formats:
+    - json
+
+  integrations:
+    hackerone_format: true
+    bugcrowd_format: true
+    cvss_scoring: true
+
+reliability:
+  streaming:
+    enabled: true
+    batch_size: 1
+    flush_interval_ms: 0
+  rotation:
+    enabled: true
+    max_size_mb: 50
+    max_backups: 5
+
+benchmark:
+  enable: true  # Enable benchmarking suite (CLI: --benchmark-suite web)
+  suite_type: false  # false for web-only, true for multi-service (network/crypto/access/CVE)
+  num_hosts: 20
+  blind: true
+  hosts: []  # List of HostConfig dicts; empty uses defaults (vulnweb + Docker CVEs + benign)
+  venv_base: ".venv"  # Base venv for isolated benchmark instances (integrates with deploy command)

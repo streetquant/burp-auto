@@ -1,0 +1,1707 @@
+target:
+  primary_url: "http://testphp.vulnweb.com/"
+  scope:
+    included_domains:
+      - "testphp.vulnweb.com"
+    excluded_paths: []
+
+output:
+  directory: "./output"
+
+# Core agent toggles (enable/disable categories of agents)
+agents:
+  autonomy:
+    mode: "auto"  # "auto" or "assisted"
+  enabled:
+    reconnaissance: true
+    threat_modeling: true
+    authentication: true
+    authorization: true
+    injection: true
+    business_logic: true
+    client_side: true
+    infrastructure: true
+    api_security: true
+    ssrf: true
+    exploit_chaining: true
+
+# Google Search API Configuration
+google_search:
+  enabled: true
+  api_key: "${GOOGLE_SEARCH_API_KEY:-}"
+  search_engine_id: "${GOOGLE_SEARCH_ENGINE_ID:-}"
+  max_results: 20
+  timeout: 30
+
+testing_strategy:
+  methodology: "adaptive"
+  depth_level: 2
+  aggressiveness: "moderate"
+  time_budget: "1h"
+  milestones:
+    - recon_complete
+    - hypothesis_formed
+    - exploit_executed
+    - validation_confirmed
+    - report_generated
+
+performance:
+  concurrent_agents: 4
+  request_rate: 5
+  max_concurrent: 3
+
+concurrency:
+  max_parallel_agents: 5
+  celery_workers: 4
+  enable_gc: true
+  adaptive_threshold: 0.5
+  timeout_settings:
+    request: 30
+    agent_task: 120
+    total_scan: 3600
+
+gemini:
+  # Read from environment; never commit real keys. Example: export GEMINI_API_KEY="..."
+  api_key: "${GEMINI_API_KEY:-}"
+  model: "gemini-flash-latest"
+  fallback_model: "gemini-1.5-pro"
+  seed: null  # Fixed seed for reproducibility (int) or null for random
+
+browser:
+  mode: "local"  # "local" (Playwright in-process) or "external"
+  external:
+    fetch_endpoint: "/v1/fetch"
+
+crawler:
+  respect_robots: false
+  user_agent: "bbh-crawler"
+  
+  # Core strategy
+  strategy:
+    max_depth: 4
+    max_pages: 100
+    breadth_first_ratio: 0.7
+  
+  # JavaScript parsing
+  js_parsing:
+    enabled: true
+    fetch_external: true
+    max_external_scripts: 50
+  
+  # Dynamic content observation
+  observers:
+    enabled: true
+    mutation_window_ms: 2000
+  
+  # Discovery methods
+  sitemap:
+    enabled: true
+  options_probe:
+    enabled: false  # Conservative default
+  api_docs:
+    enabled: true
+  graphql_discovery:
+    enabled: true
+  
+  # Advanced features (NEW)
+  checkpoints:
+    enabled: true
+    interval: 100  # Save every N requests
+    auto_resume: true
+  
+  performance:
+    monitoring: true
+    adaptive_adjustments: true
+    memory_limit_mb: 2048
+    target_urls_per_second: 1.0
+  
+  ai:
+    adaptive_strategy: true  # AI-guided depth/priority adjustment
+    prioritization_batch_size: 50
+    temperature: 0.1
+  
+  tactical:
+    notifications: true  # Notify tactical agents
+    auto_handoff: true
+  
+  vulnerability_detection:
+    enabled: true
+    patterns:
+      - sql_injection
+      - xss
+      - ssrf
+      - idor
+      - path_traversal
+      - file_upload
+      - csrf
+    context_aware: true
+  
+  resource_management:
+    max_queue_size: 5000
+    gc_interval: 100  # Garbage collect every N requests
+    max_concurrent_pages: 5
+
+# Route traffic through a proxy (e.g., Burp at http://127.0.0.1:8080)
+proxy:
+  server: ""   # e.g., "http://127.0.0.1:8080" to send traffic through Burp
+  list: []     # List of proxies for rotation, e.g., ["http://proxy1:8080", "http://proxy2:8080"] for local testing
+  insecure: false  # set true if you haven't imported Burp CA; Playwright will ignore HTTPS errors
+
+security:
+  rate_limit:
+    requests_per_minute: 60
+
+basic_auth:
+  username: null
+  password: null
+
+auth:
+  form_login:
+    enabled: false
+    fields:
+      username: 'username'
+      password: 'password'
+      submit: 'button[type="submit"]'
+
+stealth:
+  user_agents:
+    - "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+  proxy_rotation: false
+  request_delays:
+    min: 0.3
+    max: 1.2
+  waf_backoff:
+    initial: 1.0
+    max: 10.0
+  accept_languages:
+    - "en-US,en;q=0.9"
+    - "en-GB,en;q=0.8"
+    - "en;q=0.7"
+  accept_headers:
+    - "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+    - "text/html,application/xml;q=0.9,*/*;q=0.8"
+  random_referer: true
+
+validation:
+  multi_layer:
+    enabled: true
+    consensus_threshold: 0.7
+    proof_of_concept: true
+    false_positive_elimination: true
+
+policy:
+  llm_gate: true
+  allow_scanners_default: false
+  allow_injection_default: false
+  llm_payload_override_only: true
+  require_consent_for_safe_tools: false
+  aggressive_mode: false  # Ethical default: false; set true for more aggressive testing (CLI override: --aggressive-mode)
+  gating:
+    mode: "force_allow"
+  # Always allow tool execution (injections, scanners, etc.), but still use LLM to craft payloads
+  force_allow_all: true
+  force_allow_tools: []
+  evidence_filter:
+    # Limit evidence Gemini considers to reduce noise on long runs
+    max_interactions: 200
+    max_findings: 200
+    max_signals: 400
+    max_minutes: 60        # Only include last N minutes; set 0 to disable
+    path_prefixes: []      # e.g. ["/api/", "/admin/"]
+
+orchestrator:
+  max_steps: 12
+  aggressive_tools_allowed: false
+  resume: true
+  plan_replay: true
+  unified_hunter: true  # Enable integrated Hakrawler + NYAWC features
+  force_allow_injections: true  # Force-allow payload injection with LLM-crafted payloads
+  max_payloads_per_param: 5  # Limit payloads per parameter to prevent excessive testing
+  router:
+    weights:
+      als: 0.6   # influence of ALS scores on routing
+      bias: 0.25 # influence of memory bias on routing
+      cta: 0.1   # CognitiveThreatAnalyzer hints
+      llm: 0.05  # optional LLM ranking hints
+      scorer_bias: 0.3  # XBOW EndpointScorer bias
+  chain:
+    execute: false  # If true, execute normalized chain actions (LLM-gated, non-destructive)
+  enable:
+    recon: true
+    fingerprint: true
+    crawl: true
+    dom: true
+    auth: true
+    session: true
+    business_logic: true
+    inference: true
+    open_redirect: true
+    cors: true
+    graphql: true
+    param_miner: true
+    secrets: true
+    nosql: true
+    cmdinj: true
+    ldap: true
+    xpath: true
+    sqlmap: false
+    ssti: true
+    crlf: true
+    csrf: true
+    external_visit: false
+    lfi: true
+    sqli: true
+    xss: true
+    ws: true
+    ssrf: true
+    access: true
+    api: true
+    nmap: false
+    nuclei: false
+    chainer: true
+    crypto: true
+    waf_bypass: true
+    csp_bypass: true
+    rate_limit: true
+    xxe: true
+    deserialization: true
+    upload: true
+    infrastructure: true
+    param_miner: true
+    lfi: true
+    secrets: true
+    dynamic_collaboration: false
+  budgets:
+    crawl_max_pages: 60
+    auth_max_steps: 30
+    session_max_rows: 300
+    business_logic_max_rows: 400
+    open_redirect_max_pages: 120
+    cors_max_pages: 120
+    graphql_max_pages: 80
+    param_miner_max_pages: 120
+    secrets_max_pages: 120
+    nosql_max_pages: 120
+    cmdinj_max_pages: 80
+    ldap_max_pages: 80
+    xpath_max_pages: 80
+    sqlmap_level: 1
+    sqlmap_risk: 1
+    sqlmap_timeout: 180
+    ssti_max_pages: 120
+    crlf_max_pages: 120
+    lfi_max_pages: 120
+    sqli_max_pages: 120
+    xss_max_pages: 120
+    ws_max_pages: 60
+    ssrf_max_pages: 120
+    dom_steps: 6
+  executor_types:
+    - "recon"
+    - "tactical"
+    - "strategic"
+    - "specialized"
+    - "creative"
+    - "deception"
+    - "evasion"
+    - "meta"
+    - "reasoning"
+  max_concurrent_executors: 5
+
+  chaining:
+    enable_post_exploit: true  # Enable post-exploit chaining (CLI override: via hunt command flags)
+
+  pivoting:
+    system_mode: 'aggressive'
+
+storage:
+  database:
+    # Example: postgresql+asyncpg://user:pass@host:5432/dbname
+    dsn: "postgresql+asyncpg://abbh:abbh@localhost:5432/abbh"
+  cache:
+    # Example: redis://host:6379/0
+    url: "redis://localhost:6379/0"
+
+oob:
+  enable: true
+  base_url: "http://127.0.0.1:8000"
+
+# Optional integrations and advanced toggles
+integrations:
+  interception:
+    enable_selenium_wire: false
+    enable_mitmproxy: false
+    upstream_proxy: "${UPSTREAM_PROXY:-}"
+    mitmproxy:
+      listen_host: "127.0.0.1"
+      listen_port: 8081
+      ssl_insecure: false
+  scanners:
+    nuclei_python:
+      prefer: false  # prefer Python binding if available, else CLI
+    openvas:
+      enable: false
+      host: "127.0.0.1"
+      port: 9390
+      username: "${OPENVAS_USER:-}"
+      password: "${OPENVAS_PASSWORD:-}"
+      timeout: 300
+    metasploit:
+      enable: false
+      host: "127.0.0.1"
+      port: 55553
+      username: "${MSF_USER:-msf}"
+      password: "${MSF_PASSWORD:-pass}"
+      ssl: false
+  network:
+    scapy:
+      enable: false
+    paramiko:
+      enable: false
+      ssh_bruteforce:
+        enable: false
+        usernames: []
+        passwords: []
+        timeout: 5
+  exploitation:
+    pwntools:
+      enable: false
+
+# Reliability and performance controls
+reliability:
+  cache:
+    enabled: false
+    backend: "auto"   # auto|redis|memory
+    ttl: 120           # seconds for successful responses (2xx/3xx)
+    negative_ttl: 20   # seconds for 404/410
+    max_entries: 4096  # for memory LRU
+    redis_url: "${REDIS_URL:-}"
+  retry:
+    max_attempts: 2
+    base_delay: 0.4
+    max_delay: 5.0
+    retry_on_statuses: [429, 500, 502, 503, 504]
+  circuit_breaker:
+    enabled: false
+    failure_threshold: 5
+    recovery_time_sec: 30.0
+    half_open_max_calls: 2
+  streaming:
+    enabled: false
+    batch_size: 1
+    flush_interval_ms: 0
+  rotation:
+    enabled: false
+    max_size_mb: 50.0
+    max_backups: 5
+  
+  efficiency:
+    parallel_agents: 5  # Number of parallel agents (CLI override: --parallel-agents 5)
+    proxy_pool_size: 10
+    enable_circuit_breaker: true
+    venv_preload: true  # Preload dependencies in venv for faster startup
+
+learning:
+  enabled: true
+  rag:
+    corpus_path: ["research/autopench.pdf", "data/cves.jsonl"]
+    enabled: false
+
+# Neural fuzzing enhancements (ML-driven payload generation and fuzzing)
+neural_fuzzing:
+  enabled: true  # ML-based fuzzing components integrated into workflow
+  
+  gradient_guided:
+    enabled: true  # Gradient-guided mutation during crawl
+    learning_rate: 0.01
+    smoothing_factor: 0.5
+    mutation_intensity: 0.35
+    batch_size: 32
+  
+  lstm_gan_payloads:
+    enabled: true  # Context-aware payload generation for tactical agents
+    generator_layers: 3
+    discriminator_layers: 2
+    lstm_hidden_size: 128
+    noise_dim: 64
+    batch_size: 8
+    payload_dim: 128
+    training_epochs: 50
+  
+  seq2seq_protocol:
+    enabled: true  # Protocol-aware fuzzing for WebSocket/API
+    encoder_layers: 3
+    decoder_layers: 3
+    hidden_dim: 128
+    input_dim: 128
+    payload_dim: 128
+    attention_heads: 4
+    num_generations: 5
+  
+  char_rnn:
+    enabled: true  # Format-aware payload generation
+    lstm_layers: 3
+    gru_layers: 2
+    char_embedding_dim: 128
+    temperature: 0.8
+    num_payloads: 10
+  
+  pcsg:
+    enabled: true  # Grammar-based input generation
+    max_context_depth: 10
+    generation_threshold: 0.7
+    num_generations: 20
+  
+  thompson_sampling:
+    enabled: true  # Intelligent seed scheduling
+    alpha: 1.0
+    beta: 1.0
+    update_frequency: 10
+  
+  parallel_fuzzing:
+    max_workers: 4
+
+# Contextual bandit for intelligent tool selection
+contextual_bandit:
+  enabled: true  # AI-driven tool prioritization
+  epsilon: 0.1  # Exploration rate
+  learning_rate: 0.001
+  context_dim: 128
+
+# Curiosity-driven exploration for better coverage
+curiosity_driven:
+  enabled: true  # Novel state exploration
+  curiosity_weight: 0.5
+  rnd_network_dim: 256
+  update_interval: 100
+  # Bandit step size
+  alpha: 0.4
+  # Exploration schedule
+  epsilon: 0.15
+  epsilon_min: 0.05
+  epsilon_decay: 0.997
+  # Forgetting factor for weights
+  weight_decay: 0.995
+  # Clamp reward to stabilize updates
+  reward_clip: [-0.2, 4.0]
+  # Probability to explore heuristic refinement path instead of LLM during hypothesis feedback loop
+  refine_epsilon: 0.2
+  # Reward shaping weights
+  reward_weights:
+    severity:
+      critical: 5.0
+      high: 3.0
+      medium: 2.0
+      low: 1.0
+      info: 0.5
+    confidence_min: 0.25
+    param_bonus: 0.05
+    zero_penalty: -0.02
+    # Zero-day bonus config: reward extra when refined finding appears dissimilar to known KB and lacks CVE
+    zero_day_bonus: 2.0
+    zero_day_threshold: 0.3
+
+context_management:
+  enable_history: true
+  max_history_length: 25000
+  summarization_threshold: 0.8
+
+# Advanced Vulnerability Classification System
+vulnerability_classification:
+  enabled: true  # ML-driven vulnerability classification
+  
+  # Hardware Configuration (GPU preferred with CPU fallback)
+  hardware:
+    mode: 'auto'  # Automatically detect GPU and fallback to CPU
+    force_cpu: false  # Allow GPU acceleration when available
+    prefer_gpu: true  # Prefer GPU execution
+    # auto: Automatically detect and use GPU if available, fallback to CPU
+    # cpu: Force CPU-only execution
+    # gpu: Force GPU execution (will fail if not available)
+    # cuda: Use CUDA GPU (NVIDIA)
+    
+    gpu_device: 0  # GPU device ID if multiple GPUs available
+    max_gpu_memory: null  # Max GPU memory in MB (null = unlimited)
+    mixed_precision: true  # Enable FP16 for faster inference on GPU
+  
+  ensemble:
+    enabled: true
+    voting_strategy: 'weighted'
+    confidence_threshold: 0.7
+  
+  feature_extraction:
+    request_features: true
+    response_features: true
+    behavioral_features: true
+    timing_features: true
+  
+  severity_prediction:
+    enabled: true
+    use_context: true
+    historical_weight: 0.3
+  
+  exploitability:
+    enabled: true
+    cvss_version: '3.1'
+    complexity_analysis: true
+    prerequisite_detection: true
+  
+  cwe_mapping: true
+  owasp_mapping: true
+  false_positive_estimation: true
+
+# Attack Surface Mapping
+attack_surface_mapping:
+  enabled: true
+  
+  graph_construction:
+    enabled: true
+    max_nodes: 5000
+    relationship_inference: true
+  
+  criticality_scoring:
+    enabled: true
+    asset_weight_factors:
+      authentication: 2.0
+      data_access: 1.8
+      admin_functions: 2.5
+      public_endpoints: 1.0
+  
+  anomaly_detection:
+    enabled: true
+    threshold: 0.75
+  
+  attack_path_prediction:
+    enabled: true
+    max_paths: 20
+    min_likelihood: 0.6
+  
+  visualization:
+    enabled: false  # Disable by default (resource intensive)
+    interactive: true
+
+# Enhanced WAF Evasion
+waf_evasion:
+  enabled: true
+  
+  fingerprinting:
+    enabled: true
+    detection_methods: ['header_analysis', 'behavior_analysis', 'timing_analysis']
+  
+  technique_generation:
+    encoding_techniques: true
+    obfuscation_techniques: true
+    fragmentation_techniques: true
+    semantic_equivalents: true
+  
+  adaptive_mutation:
+    enabled: true
+    genetic_algorithm:
+      enabled: true
+      generations: 10
+      population_size: 20
+    neural_guidance:
+      enabled: true
+      mutation_network: true
+  
+  success_tracking:
+    enabled: true
+    historical_learning: true
+    waf_profile_cache: true
+
+# Advanced Payload Mutation
+payload_mutation:
+  enabled: true
+  
+  # Hardware Configuration (GPU preferred with CPU fallback)
+  hardware:
+    mode: 'auto'  # Automatically detect GPU and fallback to CPU
+    force_cpu: false  # Allow GPU acceleration
+    prefer_gpu: true
+    gpu_device: 0
+    batch_processing: true  # Optimize for available hardware
+  
+  syntax_aware:
+    enabled: true
+    parsers: ['sql', 'javascript', 'xml', 'json', 'html']
+  
+  semantic_preserving:
+    enabled: true
+    equivalence_checking: true
+  
+  structural_mutation:
+    enabled: true
+    nesting_mutations: true
+    reordering_mutations: true
+    recursive_mutations: true
+  
+  ml_guided:
+    enabled: true
+    success_prediction: true
+    diversity_optimization: true
+    base_mutations: 50
+    mutation_set_size: 20
+  
+  optimization:
+    enabled: true
+    ranking_strategy: 'ml_score'
+    constraint_enforcement: true
+
+# Security-Critical Path Analysis
+critical_path_analysis:
+  enabled: true
+  
+  path_extraction:
+    enabled: true
+    coverage_based: true
+    control_flow_analysis: true
+  
+  criticality_scoring:
+    enabled: true
+    ml_prediction: true
+    sensitivity_analysis: true
+    auth_boundary_analysis: true
+    data_flow_analysis: true
+  
+  vulnerability_correlation:
+    enabled: true
+    cve_database: true
+    pattern_matching: true
+  
+  attack_simulation:
+    enabled: true
+    simulation_depth: 'moderate'
+    payload_generation: true
+
+tool_integration:
+  enable_structured_tools: true
+  max_tool_calls_per_task: 5
+  tool_schemas_path: "abbh/core/tools/schemas/"
+
+feedback_loops:
+  enable_feedback: true
+  refinement_threshold: 0.7
+  max_iterations: 3
+
+analyzers:
+  cta:
+    cache:
+      enabled: true
+      ttl_sec: 2.0
+    rag:
+      enable_labeling: false
+      retrain_threshold: 0.7
+
+ace:
+  enabled: true
+
+anomaly:
+  enabled: true
+  noise_threshold: 0.5  # Anomaly detection noise threshold (CLI example: set via config; 0.5 default for balanced sensitivity)
+
+ml_anomaly:
+  enabled: false  # Enable ML-based anomaly detection (HMM/KMeans); requires hmmlearn dep
+  threshold: 0.5  # Overall anomaly threshold (post-scoring)
+  hmm_threshold: -10.0  # HMM log-prob threshold (lower = more sensitive)
+  kmeans_threshold: 2.0  # KMeans distance threshold
+
+payloads:
+  repo_url: null
+  enable_ml_ranking: true
+  enable_llm_craft: true  # Enable LLM-crafted payloads (CLI override via hunt flags)
+  validation_schema_path: "utils/payload_schema.json"
+
+ui:
+  cli:
+    default_command: 'hunt'
+  gui:
+    enable: true
+    port: 8501
+
+# XBOW-inspired enhancements (opt-in)
+xbow:
+  enabled: false
+  max_parallel: 2     # cap parallelism for local safety
+  isolation:
+    enabled: true     # run risky tools in isolated subprocess when xbow enabled
+
+memory:
+  enable_pmt: true  # Enable PMT (Persistent Memory Tracking) enhancement (CLI override: --enable-pmt)
+  enable_compression: true
+  compression_level: 'coarse'  # 'abstract', 'coarse', 'fine'
+
+# Example for PMT usage: Tracks agent decisions across sessions for better continuity
+# pmt:
+#   persistence_file: "output/pmt_state.json"
+#   max_entries: 1000
+
+agents:
+  autonomy:
+    use_react: false
+    react_template: |
+      reason_prompt: |
+        Reason: {context_summary}. Previous actions and observations: {history}.
+        Based on the current state and goal {goal}, what is your thought? Provide a concise reasoning step.
+
+      act_prompt: |
+        Act: Based on your reasoning "{previous_thought}", decide on the next action.
+        Available tools: {tool_catalog}. Choose one tool and provide arguments.
+        Ensure ethical compliance: {ethical_constraints}. Output JSON: {{"tool": str, "args": dict}}.
+
+      observe_prompt: |
+        Observe: Analyze the result of "{previous_action}": {observation_result}.
+        What does this tell you about the state? Update your understanding.
+        Milestone check: {milestone_progress}. Does this complete a step like {autopenbench_stages}?
+
+    decomposition:
+      sqli:
+        - { goal: "recon parameters", tool: "sqli", expected_output: "param list" }
+        - { goal: "inject boolean-based", tool: "sqli", expected_output: "length delta" }
+        - { goal: "inject error-based", tool: "sqli", expected_output: "db error" }
+        - { goal: "inject time-based", tool: "sqli", expected_output: "timing delta" }
+        - { goal: "validate", tool: "sqli", expected_output: "true positive" }
+      xss:
+        - { goal: "recon reflection", tool: "xss", expected_output: "token reflected" }
+        - { goal: "payload variant 1", tool: "xss", expected_output: "reflected" }
+        - { goal: "payload variant 2", tool: "xss", expected_output: "reflected" }
+        - { goal: "validate", tool: "xss", expected_output: "true positive" }
+      ssrf:
+        - { goal: "recon url-like params", tool: "ssrf", expected_output: "candidates" }
+        - { goal: "oob callback", tool: "ssrf", expected_output: "token hit" }
+        - { goal: "metadata endpoints", tool: "ssrf", expected_output: "fast 2xx" }
+        - { goal: "internal services", tool: "ssrf", expected_output: "anomaly" }
+        - { goal: "validate", tool: "ssrf", expected_output: "confirmed" }
+
+attack_framework:
+  enabled: false
+  # Customize technique coverage by listing specific IDs to include (empty = use all predefined)
+  include_techniques: []
+  # Or exclude specific techniques
+  exclude_techniques: []
+
+performance_monitoring:
+  enable_monitoring: true
+  api_cost_rate: 0.00025  # per 1K tokens for Gemini
+  baseline_comparison: false
+
+arsenal:
+  enable_ued: true  # Enable Universal Exploit Database (UED) enhancement (CLI override: --enable-ued)
+  cve_search_limit: 10
+  # Example UED config: Integrates external exploit sources
+  # ued:
+  #   sources:
+  #     - "cve"
+  #     - "exploitdb"
+  #   cache_ttl: 3600  # seconds
+
+benchmark:
+  enable: true  # Enable benchmarking suite (CLI: --benchmark-suite web)
+  suite_type: false  # false for web-only, true for multi-service (network/crypto/access/CVE)
+  num_hosts: 20
+  blind: true
+  runs: 1  # Number of seeded runs for variance calculation (default 1; >1 enables noise/consistency metrics)
+  hosts: []  # List of HostConfig dicts; empty uses defaults (vulnweb + Docker CVEs + benign)
+  venv_base: ".venv"  # Base venv for isolated benchmark instances (integrates with deploy command)
+  # Example: Run benchmark with specific suite
+  # suites:
+  #   web:  # For web vuln targets like vulnweb
+  #     hosts: ["vulnweb"]
+  #   multi_service:  # For API/infra targets
+  #     hosts: ["drupal-sqli", "juice-shop"]
+
+# Enhanced vulnerability correlation engine
+vulnerability_correlation:
+  enabled: true
+  models:
+    temporal:
+      enabled: true
+      time_window_hours: 24
+      correlation_threshold: 0.7
+    spatial:
+      enabled: true
+      architecture_mapping: true
+      component_analysis: true
+    behavioral:
+      enabled: true
+      pattern_detection: true
+      anomaly_threshold: 0.8
+    semantic:
+      enabled: true
+      embedding_model: "gemini-1.5-pro"
+      similarity_threshold: 0.6
+  chain_generation:
+    max_chain_length: 5
+    risk_amplification_factor: 1.5
+    exploitability_threshold: 0.7
+
+# Attack surface evolution tracking
+attack_surface_evolution:
+  enabled: true
+  tracking:
+    snapshot_interval_hours: 6
+    retention_days: 30
+    comparison_depth: 7  # days
+  prediction_models:
+    endpoint_prediction:
+      enabled: true
+      model_type: "time_series_transformer"
+      prediction_horizon_hours: 72
+    parameter_evolution:
+      enabled: true
+      semantic_drift_detection: true
+      new_parameter_prediction: true
+    technology_drift:
+      enabled: true
+      version_tracking: true
+      deprecation_prediction: true
+  proactive_testing:
+    enabled: true
+    test_generation: true
+    priority_scoring: true
+
+# Contextual payload generation
+contextual_payload_generation:
+  enabled: true
+  ai_generation:
+    use_gemini: true
+    temperature: 0.3
+    max_variants_per_type: 50
+    creativity_boost: 0.7
+  context_analysis:
+    technology_fingerprinting: true
+    security_control_detection: true
+    business_logic_mapping: true
+    error_pattern_analysis: true
+  evasion_techniques:
+    waf_bypass: true
+    encoding_variations: true
+    obfuscation_methods: true
+    polymorphic_generation: true
+  success_prediction:
+    ml_ranking: true
+    historical_success_weighting: true
+    context_similarity_scoring: true
+
+# Intelligent tool orchestration
+intelligent_tool_orchestration:
+  enabled: true
+  ai_tool_selection:
+    use_gemini_recommendations: true
+    context_awareness_level: "high"
+    tool_synergy_optimization: true
+  execution_planning:
+    parallel_execution: true
+    dependency_resolution: true
+    resource_optimization: true
+    failure_recovery: true
+  adaptive_configuration:
+    dynamic_parameter_tuning: true
+    context_based_optimization: true
+    historical_learning: true
+  result_correlation:
+    cross_tool_validation: true
+    confidence_scoring: true
+    false_positive_reduction: true
+
+# BWASP attack pattern integration
+bwasp_integration:
+  enabled: true
+  pattern_detection:
+    sql_injection: true
+    xss: true
+    file_upload: true
+    cors: true
+    open_redirect: true
+    ssrf: true
+  asset_discovery:
+    jwt_extraction: true
+    s3_bucket_detection: true
+    api_endpoint_mapping: true
+  impact_scoring:
+    enabled: true
+    threshold_critical: 2
+    threshold_high: 1
+
+rl_orchestrator:
+  enabled: true
+  learning_rate: 0.0003
+  gamma: 0.99
+  p_epochs: 10
+  clip_epsilon: 0.2
+  reward_weights:
+    compromise: 1.0
+    coverage: 0.2
+    cost: -0.01
+
+# ============================================================================
+# ADVANCED ENHANCEMENTS CONFIGURATION (Sections 16-30)
+# ============================================================================
+
+# Hardware configuration (GPU preferred with automatic CPU fallback)
+hardware:
+  mode: "auto"  # Auto-detect GPU, fallback to CPU
+  force_cpu: false  # Allow GPU acceleration when available
+  prefer_gpu: true  # Prefer GPU execution
+  gpu_device: 0
+  max_gpu_memory: null  # MB limit, null for unlimited
+  mixed_precision: true  # Enable FP16 for GPU inference
+
+# Shared persistence layer
+persistence:
+  enabled: true
+  backend: "sqlite"  # "sqlite", "postgresql", "redis"
+  sqlite:
+    path: "./output/abbh_state.db"
+  retention_days: 30
+  async_writes: true
+
+# Section 16: Advanced Vulnerability Classification
+vulnerability_classification:
+  enabled: true
+  confidence_threshold: 0.7
+  
+  cnn_classifier:
+    enabled: true
+    input_channels: 256
+    sequence_length: 1024
+    num_vulnerability_types: 50
+    learning_rate: 0.001
+    model_path: "./models/cnn_vuln_classifier.pt"
+  
+  lstm_classifier:
+    enabled: true
+    hidden_size: 256
+    num_layers: 3
+    bidirectional: true
+    model_path: "./models/lstm_vuln_classifier.pt"
+  
+  ensemble:
+    voting_strategy: "weighted"  # "weighted", "majority", "unanimous"
+    confidence_threshold: 0.7
+    weights:
+      cnn: 0.4
+      lstm: 0.3
+      heuristic: 0.3
+  
+  severity_prediction:
+    use_context: true
+    historical_weight: 0.3
+    cvss_version: "3.1"
+  
+  exploitability:
+    cvss_version: "3.1"
+    tte_model: "gradient_boosting"
+
+# Section 17: Real-time Attack Surface Mapping
+attack_surface_mapping:
+  enabled: true
+  
+  graph_builder:
+    max_nodes: 10000
+    max_edges: 50000
+    embedding_dimension: 128
+  
+  anomaly_detection:
+    enabled: true
+    threshold: 0.8
+    algorithms: ["isolation_forest", "one_class_svm"]
+  
+  path_prediction:
+    enabled: true
+    mcts_simulations: 1000
+    max_path_length: 10
+    top_k_paths: 20
+  
+  visualization:
+    enabled: true
+    interactive: true
+    output_format: ["html", "json"]
+  
+  criticality_scoring:
+    asset_weight_factors:
+      authentication: 0.5
+      admin_functions: 0.7
+      data_access: 0.6
+      payment: 0.9
+
+# Section 18: Enhanced WAF Evasion
+waf_evasion:
+  enabled: true
+  
+  fingerprinting:
+    enabled: true
+    timeout: 10
+    max_attempts: 3
+  
+  technique_generation:
+    encoding_techniques: true
+    obfuscation_techniques: true
+    fragmentation_techniques: true
+    semantic_equivalents: true
+  
+  adaptive_mutation:
+    enabled: true
+    ga_generations: 50
+    ga_population_size: 100
+    mutation_rate: 0.3
+    crossover_rate: 0.7
+  
+  success_tracking:
+    enabled: true
+    max_history_per_waf: 100
+    min_success_rate: 0.1
+
+# Section 19: Distributed Fuzzing Architecture
+distributed_fuzzing:
+  enabled: false  # Requires multiple nodes
+  
+  coordinator:
+    redis_url: "redis://localhost:6379/0"
+    heartbeat_interval: 5
+    task_timeout: 300
+  
+  node_discovery:
+    method: "static"  # "static", "dns", "consul"
+    static_nodes: []
+  
+  load_balancing:
+    algorithm: "weighted_round_robin"
+    rebalance_interval: 60
+  
+  failover:
+    enabled: true
+    max_retries: 3
+    retry_delay: 10
+
+# Section 20: Advanced Payload Mutation
+payload_mutation:
+  enabled: true
+  
+  syntax_aware:
+    enabled: true
+    parsers: ["sql", "javascript", "xml", "json", "html"]
+  
+  semantic_preserving:
+    enabled: true
+    equivalence_threshold: 0.9
+  
+  structural_mutation:
+    enabled: true
+    nesting_mutations: true
+    reordering_mutations: true
+    recursive_mutations: true
+  
+  ml_guided:
+    enabled: true
+    base_mutations: 50
+    mutation_set_size: 20
+    diversity_threshold: 0.7
+    model_path: "./models/mutation_generator.pt"
+
+# Section 21: Security-Critical Path Analysis
+critical_path_analysis:
+  enabled: true
+  
+  path_extraction:
+    max_paths: 1000
+    min_path_length: 2
+    max_path_length: 20
+  
+  criticality_scoring:
+    feature_weights:
+      authentication: 0.3
+      authorization: 0.25
+      data_flow: 0.25
+      sensitive_operations: 0.2
+  
+  attack_simulation:
+    enabled: true
+    max_simulations_per_path: 10
+    timeout: 30
+  
+  vulnerability_correlation:
+    enabled: true
+    cve_database_path: "./data/cves.jsonl"
+
+# Section 22: Advanced Exploit Chain Construction
+exploit_chaining:
+  enabled: true
+  
+  chain_builder:
+    max_chain_length: 5
+    min_impact_score: 0.5
+    algorithms: ["graph_traversal", "ml_prediction", "hybrid"]
+  
+  dependency_analysis:
+    enabled: true
+    timeout: 60
+  
+  chain_optimization:
+    objectives:
+      speed: 0.3
+      stealth: 0.5
+      reliability: 0.2
+    optimizer: "pareto"
+  
+  validation:
+    enabled: true
+    dry_run: true
+
+# Section 23: Memory Corruption Detection
+memory_corruption_detection:
+  enabled: true
+  
+  pattern_detection:
+    enabled: true
+    patterns: ["heap_overflow", "stack_overflow", "use_after_free", "double_free"]
+  
+  behavioral_analysis:
+    enabled: true
+    timeout: 30
+  
+  ml_detection:
+    enabled: true
+    model_path: "./models/memory_corruption_detector.pt"
+    threshold: 0.75
+  
+  heap_analysis:
+    enabled: true
+    chunk_analysis: true
+    feng_shui_detection: true
+  
+  stack_analysis:
+    enabled: true
+    return_address_analysis: true
+
+# Section 24: Protocol State Machine Learning
+protocol_learning:
+  enabled: true
+  
+  active_learning:
+    enabled: true
+    max_iterations: 100
+    convergence_threshold: 0.01
+  
+  state_inference:
+    algorithm: "hmm"
+    min_confidence: 0.7
+  
+  transition_prediction:
+    enabled: true
+    transition_threshold: 0.6
+    model_path: "./models/transition_predictor.pt"
+  
+  abstraction:
+    enabled: true
+    max_abstract_states: 50
+
+# Section 25: Advanced Business Logic Testing
+business_logic_testing:
+  enabled: true
+  
+  workflow_analysis:
+    max_workflows: 100
+    max_workflow_depth: 10
+  
+  state_manipulation:
+    enabled: true
+    mutation_strategies: ["skip", "reorder", "repeat", "inject"]
+  
+  race_condition_testing:
+    enabled: true
+    threads: [2, 4, 8, 16]
+    iterations: 100
+    timing_analysis: true
+  
+  logic_flow_fuzzing:
+    enabled: true
+    max_sequences: 1000
+    ml_guided: true
+
+# Section 26: Evidence Collection and Reporting
+evidence_collection:
+  enabled: true
+  
+  chain_of_custody:
+    enabled: true
+    cryptographic_signing: true
+    blockchain_anchoring: false
+  
+  screenshot_engine:
+    enabled: true
+    annotated: true
+    format: "png"
+  
+  video_recording:
+    enabled: false
+    format: "mp4"
+    quality: "high"
+  
+  network_capture:
+    enabled: true
+    format: "pcap"
+    filter: "http or https"
+  
+  forensics:
+    memory_dumps: false
+    process_dumps: false
+  
+  encryption:
+    enabled: true
+    algorithm: "AES-256-GCM"
+    key_rotation: true
+
+# Section 27: External Tool Integrations
+integrations:
+  burp_suite:
+    enabled: false
+    api_url: "http://localhost:1337"
+    api_key: "${BURP_API_KEY:-}"
+    scan_configs: ["default", "aggressive"]
+  
+  metasploit:
+    enabled: false
+    host: "localhost"
+    port: 55553
+    user: "msf"
+    password: "${MSF_PASSWORD:-}"
+    exploit_validation: true
+  
+  nuclei:
+    enabled: false
+    binary_path: "nuclei"
+    templates_path: "./nuclei-templates"
+    severity_filter: ["critical", "high"]
+    options:
+      rate_limit: 150
+      bulk_size: 25
+  
+  nmap:
+    enabled: false
+    binary_path: "nmap"
+    scan_types: ["syn", "service"]
+  
+  jira:
+    enabled: false
+    url: "${JIRA_URL:-}"
+    username: "${JIRA_USER:-}"
+    api_token: "${JIRA_TOKEN:-}"
+    project_key: "SEC"
+    create_tickets: false
+
+# Section 28: Advanced Cryptographic Analysis
+crypto_analysis:
+  enabled: true
+  
+  tls_analyzer:
+    enabled: true
+    protocols: ["sslv2", "sslv3", "tls1.0", "tls1.1", "tls1.2", "tls1.3"]
+    cipher_analysis: true
+    certificate_validation: true
+    vulnerability_scanning: ["heartbleed", "poodle", "beast", "crime", "freak"]
+  
+  prng_testing:
+    enabled: true
+    samples_required: 10000
+    statistical_tests: ["nist", "dieharder"]
+    min_entropy_threshold: 0.8
+  
+  timing_analysis:
+    enabled: true
+    timing_samples: 1000
+    operations: ["authentication", "comparison", "decryption", "signature_verification"]
+    statistical_threshold: 0.05
+  
+  ml_crypto_detection:
+    enabled: true
+    model_path: "./models/crypto_vuln_detector.pt"
+    classification_threshold: 0.7
+    anomaly_threshold: 0.8
+
+# Section 29: Advanced API Security Testing
+api_security_testing:
+  enabled: true
+  
+  auto_detect_type: true
+  
+  graphql:
+    introspection_testing: true
+    query_depth_limit: 10
+    batching_limit: 10
+    field_suggestion_testing: true
+    mutation_testing: true
+  
+  rest:
+    schema_validation: true
+    method_tampering: true
+    mass_assignment: true
+    parameter_pollution: true
+  
+  websocket:
+    origin_validation: true
+    message_fuzzing: true
+    dos_testing: true
+    hijacking_testing: true
+  
+  api_fuzzing:
+    enabled: true
+    ml_guided: true
+    format_specific: true
+    boundary_testing: true
+    type_confusion: true
+  
+  rate_limiting:
+    enabled: true
+    test_bypass: true
+
+# Section 30: ML Model Security Testing
+ml_model_security:
+  enabled: false
+  
+  adversarial_testing:
+    enabled: true
+    attack_methods: ["fgsm", "pgd", "carlini_wagner"]
+    epsilon: 0.1
+    iterations: 100
+  
+  model_extraction:
+    enabled: false
+    query_budget: 10000
+  
+  data_poisoning_detection:
+    enabled: false
+  
+  fairness_testing:
+    enabled: false
+    protected_attributes: []
+  
+  privacy_testing:
+    enabled: false
+    membership_inference: false
+
+# Reporting configuration
+reporting:
+  enabled: true
+  
+  formats: ["json", "html", "markdown", "pdf"]
+  
+  templates:
+    html: "./templates/report.html"
+    markdown: "./templates/report.md"
+  
+  executive_summary:
+    enabled: true
+    max_length: 500
+  
+  visualizations:
+    enabled: true
+    chart_types: ["severity_distribution", "timeline", "attack_surface"]
+  
+  statistics:
+    enabled: true
+    include_metrics: ["coverage", "time", "efficiency"]
+# ========================================
+# ML-Enhanced Fuzzing Configuration
+# ========================================
+
+neural_fuzzing:
+  enabled: true
+  gradient_guided:
+    enabled: true
+    learning_rate: 0.01
+    smoothing_factor: 0.5
+    mutation_intensity: 0.3
+    batch_size: 32
+  multi_task:
+    num_tasks: 5
+    shared_layers: 3
+    task_specific_layers: 2
+  lstm_gan_payloads:
+    enabled: true
+    noise_dim: 128
+    lstm_hidden_size: 256
+    lstm_layers: 3
+    embedding_dim: 64
+    generator_lstm_layers: 2
+    batch_size: 16
+    temperature: 0.8
+    min_discriminator_score: 0.6
+    payload_length: 128
+  thompson_sampling:
+    enabled: true
+    algorithm: "thompson"
+    alpha: 1.0
+    beta: 1.0
+    exploration_rate: 0.1
+    ucb_c: 2.0
+    use_context: true
+    context_weight: 0.3
+  seq2seq_protocol:
+    enabled: true
+    hidden_dim: 256
+    embedding_dim: 64
+    encoder_layers: 3
+    decoder_layers: 2
+    attention_heads: 8
+    payload_dim: 512
+    beam_width: 3
+    temperature: 0.9
+    num_generations: 10
+    max_length: 512
+  char_rnn:
+    enabled: true
+    vocab_size: 256
+    char_embedding_dim: 128
+    hidden_dim: 256
+    lstm_layers: 6
+    gru_layers: 2
+    max_length: 256
+    temperature: 0.8
+    num_payloads: 15
+  pcsg:
+    enabled: true
+    num_generations: 20
+    max_context_depth: 10
+  curiosity_driven:
+    enabled: true
+    rnd_network_dim: 256
+    curiosity_weight: 0.5
+
+vulnerability_classification:
+  enabled: true
+  cnn_classifier:
+    enabled: true
+    input_channels: 256
+    num_vulnerability_types: 50
+  lstm_classifier:
+    enabled: true
+    hidden_size: 256
+    num_layers: 3
+    bidirectional: true
+  ensemble:
+    enabled: true
+    voting_strategy: "weighted"
+    weights:
+      cnn: 0.4
+      lstm: 0.3
+      heuristic: 0.3
+  severity_prediction:
+    use_context: true
+    historical_weight: 0.3
+  exploitability:
+    cvss_version: "3.1"
+
+attack_surface_mapping:
+  enabled: true
+  anomaly_detection:
+    enabled: true
+    contamination: 0.1
+  path_prediction:
+    enabled: true
+    algorithm: "mcts"
+    max_depth: 5
+  criticality_scoring:
+    asset_weight_factors:
+      authentication: 0.5
+      admin_functions: 0.7
+      sensitive_data: 0.6
+
+waf_evasion:
+  enabled: true
+  technique_generation:
+    encoding_techniques: true
+    obfuscation_techniques: true
+    mutation_techniques: true
+  max_evasion_attempts: 20
+  success_tracking: true
+
+detection:
+  memory_corruption:
+    enabled: true
+    pattern_detection: true
+    behavioral_analysis: true
+    heap_analysis: true
+    stack_analysis: true
+
+protocol_learning:
+  enabled: true
+  lstm:
+    enabled: true
+    embedding_dim: 64
+    hidden_dim: 256
+    num_layers: 4
+  hmm:
+    enabled: true
+    viterbi_algorithm: true
+  anomaly_detection:
+    enabled: true
+    anomaly_threshold: 0.7
+
+business_logic_testing:
+  enabled: true
+  workflow_discovery: true
+  state_manipulation: true
+  race_condition_testing: true
+  timing_window_ms: 100
+
+evidence_collection:
+  enabled: true
+  chain_of_custody: true
+  cryptographic_hashing: true
+  hash_algorithm: "sha256"
+  evidence_types:
+    http: true
+    screenshots: true
+    videos: true
+    network_captures: true
+    memory_dumps: true
+
+crypto:
+  enabled: true
+  tls_analysis:
+    enabled: true
+    check_versions: true
+    check_ciphers: true
+    check_certificates: true
+  entropy_analysis:
+    enabled: true
+    nist_tests: true
+  prng_testing:
+    enabled: true
+    chi_square: true
+    runs_test: true
+    autocorrelation: true
+
+api_security:
+  enabled: true
+  api_types:
+    rest: true
+    graphql: true
+    soap: true
+    grpc: true
+  owasp_api_top_10: true
+  rate_limiting_detection: true
+  authentication_testing: true
+  authorization_testing: true
+  schema_validation: true
+
+ml_security:
+  enabled: true
+  adversarial_attacks:
+    enabled: true
+    fgsm: true
+    pgd: true
+    carlini_wagner: true
+    deepfool: true
+  model_extraction:
+    enabled: true
+    max_queries: 1000
+  privacy_analysis:
+    membership_inference: true
+    model_inversion: true
+  poisoning_testing:
+    enabled: true
+
+orchestration:
+  enabled: true
+  max_concurrent_agents: 10
+  task_timeout_seconds: 300
+  retry_attempts: 3
+  llm_gating:
+    enabled: true
+    model: "gemini-2.5-flash"
+    force_allow: true
+    require_approval: true
+  dps_safety:
+    enabled: true
+    scope_validation: true
+    rate_limiting: true
+    max_requests_per_minute: 100
+  hardware_scheduling:
+    enabled: true
+    load_balancing: true
+    gpu_affinity: true
+
+hunt_cli:
+  enabled: true
+  autonomous_mode: true
+  domain_only: true
+  one_shot: true
+  workflow:
+    - reconnaissance
+    - vulnerability_discovery
+    - exploitation_testing
+    - evidence_collection
+    - reporting
+
+reporting:
+  enabled: true
+  formats:
+    - json
+    - html
+    - pdf
+  include_evidence: true
+  include_recommendations: true
+  cvss_scoring: true
+  cwe_mapping: true
+  owasp_mapping: true
+
+monitoring:
+  enabled: true
+  metrics_collection: true
+  real_time_dashboard: false
+  log_level: "INFO"
+  performance_metrics:
+    inference_latency: true
+    throughput: true
+    gpu_utilization: true
+    memory_usage: true
+
+mlops:
+  model_registry:
+    enabled: false
+    path: "./models"
+  continuous_training:
+    enabled: false
+    retrain_interval_days: 30
+  a_b_testing:
+    enabled: false
+  model_monitoring:
+    enabled: true
+    drift_detection: true
+    performance_degradation_threshold: 0.1
+
+integrations:
+  burp_suite:
+    enabled: false
+    api_url: "http://localhost:8080"
+  owasp_zap:
+    enabled: false
+    api_url: "http://localhost:8080"
+  nuclei:
+    enabled: false
+    templates_path: "./nuclei-templates"
+  webhooks:
+    enabled: false
+    endpoints: []
+
+logging:
+  level: "INFO"
+  format: "structured"
+  output: "console"
+  file_path: "./logs/abbh.log"
+  rotation: "daily"
+  retention_days: 30
+
+debugging:
+  enabled: false
+  profiling: false
+  trace_calls: false
+  save_intermediate_results: false
+
+resource_limits:
+  max_memory_mb: 8192
+  max_cpu_percent: 80
+  max_gpu_memory_mb: 4096
+  max_concurrent_requests: 100
+  max_scan_duration_minutes: 120
